@@ -6,6 +6,7 @@ import { ApiError } from '../utils/ApiError';
 import { calendarDateIn, dayRangeUtc, generateSlots } from '../utils/slots';
 import type { BookingStatusInput, CreateBookingInput, ListBookingsQuery } from '../validators/booking.validators';
 import { ACTIVE_STATUSES } from './availability.service';
+import { publishNotifications } from '../sockets';
 import { notificationService } from './notification.service';
 
 const ACTIVE = [...ACTIVE_STATUSES] as BookingStatus[];
@@ -99,11 +100,12 @@ export const bookingService = {
           },
           include,
         });
-        await notificationService.create(tx, provider.userId, 'BOOKING_REQUESTED', 'New booking request',
+        const note = await notificationService.create(tx, provider.userId, 'BOOKING_REQUESTED', 'New booking request',
           `${service.title} · ${DateTime.fromJSDate(start, { zone: provider.timeZone }).toFormat('ccc d LLL, h:mm a')}`, { bookingId: created.id });
-        return created;
+        return { created, note };
       });
-      return shape(booking, 'CUSTOMER');
+      publishNotifications([booking.note]);
+      return shape(booking.created, 'CUSTOMER');
     } catch (e) {
       if (isExclusionViolation(e)) throw slotTaken(); // DB-level backstop fired
       throw e;
@@ -194,6 +196,7 @@ export const bookingService = {
       cancel: ['BOOKING_CANCELLED', 'Booking cancelled', 'cancelled the booking'],
     }[action] as ['BOOKING_ACCEPTED' | 'BOOKING_REJECTED' | 'GENERAL' | 'BOOKING_COMPLETED' | 'BOOKING_CANCELLED', string, string];
 
+    let note: { userId: string } | undefined;
     await prisma.$transaction(async (tx) => {
       // Compare-and-set on the status we validated against: a concurrent change makes count 0.
       const { count } = await tx.booking.updateMany({ where: { id, status: from }, data: { ...data, status: to } });
@@ -202,8 +205,9 @@ export const bookingService = {
       const row = await tx.booking.findUniqueOrThrow({ where: { id }, select: { customerId: true, provider: { select: { userId: true, businessName: true } }, customer: { select: { name: true } }, service: { select: { title: true } } } });
       const actor = viewer === 'PROVIDER' ? row.provider.businessName : row.customer.name;
       const recipient = viewer === 'PROVIDER' ? row.customerId : row.provider.userId;
-      await notificationService.create(tx, recipient, notify[0], notify[1], `${actor} ${notify[2]}: ${row.service.title}`, { bookingId: id });
+      note = await notificationService.create(tx, recipient, notify[0], notify[1], `${actor} ${notify[2]}: ${row.service.title}`, { bookingId: id });
     });
+    if (note) publishNotifications([note]);
 
     return this.get(userId, viewer, id);
   },

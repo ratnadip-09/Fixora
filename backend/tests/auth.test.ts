@@ -36,6 +36,7 @@ vi.mock('../src/config/prisma', () => {
         count: vi.fn(async () => 0),
       },
       providerProfile: { count: vi.fn(async () => 0) },
+      booking: { count: vi.fn(async () => 0) },
       serviceCategory: { findMany: vi.fn(async () => [{ id: 'c1', name: 'Plumbing', slug: 'plumbing' }]) },
     },
   };

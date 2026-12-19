@@ -1,4 +1,6 @@
 import type {
+  AdminAnalytics, AdminBooking, AdminComplaint, AdminReview, AdminService, AdminUser, FavoriteProvider, MyReview, Paged, PlatformSettings,
+  ProviderAnalytics, ProviderReview, ComplaintStatus, Role,
   AdminCategory, AdminProvider, AdminStats, AppNotification, AvailabilityWindow, Booking, Category, CustomerSummary, MyService,
   ProviderSummary2, SlotsResponse, ProviderProfile, PublicProvider,
   SearchItem, SearchResult, User, VerificationStatus,
@@ -55,6 +57,32 @@ export const saveAvailability = (windows: AvailabilityWindow[]) => data(api.put<
 export const fetchNotifications = () => data(api.get<{ items: AppNotification[]; unread: number }>('/notifications'));
 export const markNotificationRead = (id: string) => api.patch(`/notifications/${id}/read`);
 export const markAllNotificationsRead = () => api.post('/notifications/read-all');
+
+// Reviews, favorites, complaints, analytics
+export const createReview = (body: { bookingId: string; rating: number; comment?: string }) => data(api.post('/reviews', body));
+export const fetchMyReviews = () => data(api.get<{ reviews: MyReview[] }>('/reviews/mine')).then((d) => d.reviews);
+export const fetchProviderReviews = () => data(api.get<{ reviews: ProviderReview[] }>('/provider/reviews')).then((d) => d.reviews);
+export const replyToReview = (id: string, reply: string) => api.post(`/provider/reviews/${id}/reply`, { reply });
+export const fetchFavorites = () => data(api.get<{ providers: FavoriteProvider[] }>('/favorites')).then((d) => d.providers);
+export const addFavorite = (providerId: string) => api.put(`/favorites/${providerId}`);
+export const removeFavorite = (providerId: string) => api.delete(`/favorites/${providerId}`);
+export const createComplaint = (body: { bookingId?: string; subject: string; description: string }) => data(api.post('/complaints', body));
+export const fetchProviderAnalytics = () => data(api.get<ProviderAnalytics>('/provider/analytics'));
+
+// Admin management
+export const fetchAdminAnalytics = () => data(api.get<AdminAnalytics>('/admin/analytics'));
+export const fetchPlatformSettings = () => data(api.get<PlatformSettings>('/admin/settings'));
+type P = Record<string, string | number | undefined>;
+export const fetchAdminUsers = (params: P) => data(api.get<Paged<AdminUser>>('/admin/users', { params }));
+export const setUserStatus = (id: string, status: 'ACTIVE' | 'SUSPENDED') => api.patch(`/admin/users/${id}/status`, { status });
+export const fetchAdminServices = (params: P) => data(api.get<Paged<AdminService>>('/admin/services', { params }));
+export const setServiceActive = (id: string, isActive: boolean) => api.patch(`/admin/services/${id}`, { isActive });
+export const fetchAdminBookings = (params: P) => data(api.get<Paged<AdminBooking>>('/admin/bookings', { params }));
+export const fetchAdminReviews = (params: P) => data(api.get<Paged<AdminReview>>('/admin/reviews', { params }));
+export const setReviewHidden = (id: string, isHidden: boolean) => api.patch(`/admin/reviews/${id}`, { isHidden });
+export const fetchAdminComplaints = (params: P) => data(api.get<Paged<AdminComplaint>>('/admin/complaints', { params }));
+export const updateComplaint = (id: string, body: { status: ComplaintStatus; adminResponse?: string }) => api.patch(`/admin/complaints/${id}`, body);
+export type { Role };
 
 // Admin
 export const fetchAdminStats = () => data(api.get<AdminStats>('/admin/stats'));

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { engagementController as eng } from '../controllers/engagement.controller';
 import { bookingController } from '../controllers/booking.controller';
 import { adminController } from '../controllers/admin.controller';
 import { authController } from '../controllers/auth.controller';
@@ -13,6 +14,10 @@ import { validate } from '../middleware/validate';
 import { loginSchema, registerSchema } from '../validators/auth.validators';
 import { availabilitySchema, bookingStatusSchema, createBookingSchema, listBookingsQuery, slotsQuery } from '../validators/booking.validators';
 import { idParam } from '../validators/common';
+import {
+  activeSchema, adminBookingsQuery, adminComplaintsQuery, adminReviewsQuery, adminServicesQuery, adminUsersQuery, complaintUpdateSchema,
+  createComplaintSchema, createReviewSchema, hiddenSchema, providerIdParam, replySchema, userStatusSchema,
+} from '../validators/engagement.validators';
 import {
   categorySchema, providerProfileSchema, searchSchema, serviceSchema, serviceUpdateSchema, updateProfileSchema, verificationSchema,
 } from '../validators/marketplace.validators';
@@ -62,6 +67,15 @@ router.get('/notifications', authenticate, bookingController.notifications);
 router.post('/notifications/read-all', authenticate, bookingController.markAllRead);
 router.patch('/notifications/:id/read', authenticate, validate({ params: idParam }), bookingController.markRead);
 
+// ── Reviews, favorites, complaints
+router.post('/reviews', ...customer, validate({ body: createReviewSchema }), eng.createReview);
+router.get('/reviews/mine', ...customer, eng.myReviews);
+router.get('/favorites', ...customer, eng.listFavorites);
+router.put('/favorites/:providerId', ...customer, validate({ params: providerIdParam }), eng.addFavorite);
+router.delete('/favorites/:providerId', ...customer, validate({ params: providerIdParam }), eng.removeFavorite);
+router.post('/complaints', ...party, validate({ body: createComplaintSchema }), eng.createComplaint);
+router.get('/complaints/mine', ...party, eng.myComplaints);
+
 // ── Provider workspace
 router.get('/provider/profile', ...provider, providerController.getProfile);
 router.patch('/provider/profile', ...provider, validate({ body: providerProfileSchema }), providerController.updateProfile);
@@ -70,6 +84,9 @@ router.put('/provider/availability', ...provider, validate({ body: availabilityS
 router.get('/provider/bookings', ...provider, validate({ query: listBookingsQuery }), bookingController.list);
 router.get('/provider/bookings/summary', ...provider, bookingController.summary);
 router.get('/provider/bookings/:id', ...provider, validate({ params: idParam }), bookingController.get);
+router.get('/provider/analytics', ...provider, eng.providerAnalytics);
+router.get('/provider/reviews', ...provider, eng.providerReviews);
+router.post('/provider/reviews/:id/reply', ...provider, validate({ params: idParam, body: replySchema }), eng.replyReview);
 router.get('/provider/services', ...provider, providerController.listServices);
 router.post('/provider/services', ...provider, validate({ body: serviceSchema }), providerController.createService);
 router.get('/provider/services/:id', ...provider, validate({ params: idParam }), providerController.getService);
@@ -88,5 +105,17 @@ router.get(
   adminController.listProviders,
 );
 router.patch('/admin/providers/:id/verification', ...admin, validate({ params: idParam, body: verificationSchema }), adminController.setVerification);
+
+router.get('/admin/analytics', ...admin, eng.adminAnalytics);
+router.get('/admin/settings', ...admin, eng.adminSettings);
+router.get('/admin/users', ...admin, validate({ query: adminUsersQuery }), eng.adminUsers);
+router.patch('/admin/users/:id/status', ...admin, validate({ params: idParam, body: userStatusSchema }), eng.adminSetUserStatus);
+router.get('/admin/services', ...admin, validate({ query: adminServicesQuery }), eng.adminServices);
+router.patch('/admin/services/:id', ...admin, validate({ params: idParam, body: activeSchema }), eng.adminSetServiceActive);
+router.get('/admin/bookings', ...admin, validate({ query: adminBookingsQuery }), eng.adminBookings);
+router.get('/admin/reviews', ...admin, validate({ query: adminReviewsQuery }), eng.adminReviews);
+router.patch('/admin/reviews/:id', ...admin, validate({ params: idParam, body: hiddenSchema }), eng.adminSetReviewHidden);
+router.get('/admin/complaints', ...admin, validate({ query: adminComplaintsQuery }), eng.adminComplaints);
+router.patch('/admin/complaints/:id', ...admin, validate({ params: idParam, body: complaintUpdateSchema }), eng.adminUpdateComplaint);
 
 export default router;

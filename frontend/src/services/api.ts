@@ -8,6 +8,7 @@ export const api = axios.create({
 
 // Access token lives in memory only – never localStorage – so XSS can't read it.
 let accessToken: string | null = null;
+export const getAccessToken = () => accessToken;
 export const setAccessToken = (t: string | null) => {
   accessToken = t;
 };

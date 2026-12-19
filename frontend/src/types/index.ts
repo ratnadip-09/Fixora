@@ -27,6 +27,9 @@ export interface Category {
 }
 
 export interface AdminStats {
+  bookings: number;
+  completedBookings: number;
+  pendingBookings: number;
   customers: number;
   providers: number;
   verifiedProviders: number;
@@ -80,6 +83,7 @@ export interface PublicProvider {
   ratingAvg: number;
   ratingCount: number;
   user: { avatarUrl: string | null };
+  reviews: { id: string; rating: number; comment: string | null; providerReply: string | null; createdAt: string; reviewer: string }[];
   services: {
     id: string; title: string; description: string; basePrice: number; priceUnit: PriceUnit;
     durationMinutes: number; category: { name: string; slug: string };
@@ -178,3 +182,47 @@ export interface AppNotification {
 
 export interface CustomerSummary { total: number; upcoming: number; completed: number; pending: number }
 export interface ProviderSummary2 extends CustomerSummary { earnings: number; ratingAvg: number; ratingCount: number }
+
+
+export interface MyReview {
+  id: string; rating: number; comment: string | null; providerReply: string | null; createdAt: string; isHidden: boolean;
+  provider: { id: string; businessName: string }; booking: { id: string; service: { title: string } };
+}
+export interface ProviderReview {
+  id: string; rating: number; comment: string | null; providerReply: string | null; repliedAt: string | null; createdAt: string;
+  customer: { name: string }; booking: { service: { title: string } };
+}
+export interface FavoriteProvider {
+  id: string; businessName: string; city: string | null; ratingAvg: number; ratingCount: number;
+  user: { avatarUrl: string | null }; _count: { services: number };
+}
+export interface Paged<T> { items: T[]; total: number; page: number; pageSize: number }
+export interface AdminUser {
+  id: string; name: string; email: string; phone: string | null; role: Role; status: 'ACTIVE' | 'SUSPENDED'; createdAt: string;
+  providerProfile: { businessName: string; verificationStatus: VerificationStatus } | null;
+}
+export interface AdminService { id: string; title: string; basePrice: number; priceUnit: PriceUnit; isActive: boolean; category: { name: string }; provider: { businessName: string } }
+export interface AdminBooking {
+  id: string; status: BookingStatus; startsAt: string; createdAt: string; estimatedPrice: number; finalPrice: number | null; serviceCity: string;
+  service: { title: string }; customer: { name: string }; provider: { businessName: string; timeZone: string };
+}
+export interface AdminReview { id: string; rating: number; comment: string | null; providerReply: string | null; isHidden: boolean; createdAt: string; customer: { name: string }; provider: { businessName: string } }
+export type ComplaintStatus = 'OPEN' | 'IN_REVIEW' | 'RESOLVED' | 'DISMISSED';
+export interface AdminComplaint {
+  id: string; subject: string; description: string; status: ComplaintStatus; adminResponse: string | null; createdAt: string;
+  author: { name: string; email: string; role: Role }; against: { name: string; role: Role } | null; booking: { id: string; service: { title: string } } | null;
+}
+export interface ProviderAnalytics {
+  months: { month: string; bookings: number; completed: number; earnings: number }[];
+  distribution: { status: string; count: number }[];
+  thisMonthEarnings: number; last12Earnings: number; averageJobValue: number;
+}
+export interface AdminAnalytics {
+  registrations: { month: string; customers: number; providers: number }[];
+  bookingsByMonth: { month: string; bookings: number; completed: number }[];
+  statusDistribution: { status: string; count: number }[];
+  activity: { at: string; type: 'booking' | 'signup'; text: string }[];
+}
+export interface PlatformSettings {
+  bookingMinNoticeHours: number; bookingMaxAdvanceDays: number; cancelCutoffHours: number; slotStepMinutes: number; uploadsEnabled: boolean;
+}

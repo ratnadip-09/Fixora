@@ -8,6 +8,8 @@ import { bookingAction, fetchBooking } from '@/services/endpoints';
 import { cn } from '@/utils/cn';
 import { formatDateTime, formatDuration, formatPrice } from '@/utils/format';
 import { BookingStatusBadge } from '@/components/BookingStatusBadge';
+import { ComplaintForm } from '@/components/ComplaintForm';
+import { ReviewForm } from '@/components/ReviewForm';
 import { Button } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/EmptyState';
 import { Textarea } from '@/components/ui/Field';
@@ -72,7 +74,7 @@ export default function BookingDetails() {
         {b.notes && <div className="sm:col-span-2"><dt className="text-sm text-ink-muted">Your notes</dt><dd className="whitespace-pre-line">{b.notes}</dd></div>}
       </dl>
 
-      {b.status === 'COMPLETED' && <p className="mt-4 text-sm text-ink-muted">Ratings and reviews open in the next release.</p>}
+      {b.status === 'COMPLETED' && (b.hasReview ? <p className="mt-4 text-sm text-ink-muted">Thanks for reviewing this job.</p> : <ReviewForm bookingId={b.id} />)}
 
       {canCancel && (
         <div className="mt-6">
@@ -89,6 +91,7 @@ export default function BookingDetails() {
           )}
         </div>
       )}
+      <div className="mt-8"><ComplaintForm bookingId={b.id} /></div>
     </div>
   );
 }

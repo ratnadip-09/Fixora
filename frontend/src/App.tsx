@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { PublicLayout } from '@/layouts/PublicLayout';
@@ -21,8 +22,22 @@ import MyBookings from '@/pages/customer/MyBookings';
 import BookingDetails from '@/pages/customer/BookingDetails';
 import { Appointments, BookingRequests } from '@/pages/provider/BookingsList';
 import Availability from '@/pages/provider/Availability';
+import Favorites from '@/pages/customer/Favorites';
+import MyReviews from '@/pages/customer/MyReviews';
+import ProviderReviews from '@/pages/provider/Reviews';
+import AdminUsers from '@/pages/admin/Users';
+import AdminServices from '@/pages/admin/Services';
+import AdminBookings from '@/pages/admin/Bookings';
+import AdminReviews from '@/pages/admin/Reviews';
+import Complaints from '@/pages/admin/Complaints';
+import AdminSettings from '@/pages/admin/Settings';
 import Categories from '@/pages/admin/Categories';
 import Verification from '@/pages/admin/Verification';
+
+// Recharts is heavy: load the two chart pages on demand.
+const Earnings = lazy(() => import('@/pages/provider/Earnings'));
+const Analytics = lazy(() => import('@/pages/admin/Analytics'));
+const lazyPage = (el: React.ReactNode) => <Suspense fallback={<div role="status" aria-label="Loading" className="h-64 animate-pulse rounded-xl bg-slate-200/70" />}>{el}</Suspense>;
 
 export default function App() {
   return (
@@ -55,6 +70,8 @@ export default function App() {
             <Route path="bookings" element={<MyBookings />} />
             <Route path="bookings/:id" element={<BookingDetails />} />
             <Route path="notifications" element={<Notifications />} />
+            <Route path="favorites" element={<Favorites />} />
+            <Route path="reviews" element={<MyReviews />} />
             <Route path="*" element={<Navigate to="/customer" replace />} />
           </Route>
         </Route>
@@ -69,6 +86,8 @@ export default function App() {
             <Route path="appointments" element={<Appointments />} />
             <Route path="availability" element={<Availability />} />
             <Route path="notifications" element={<Notifications />} />
+            <Route path="reviews" element={<ProviderReviews />} />
+            <Route path="earnings" element={lazyPage(<Earnings />)} />
             <Route path="*" element={<Navigate to="/provider" replace />} />
           </Route>
         </Route>
@@ -77,6 +96,13 @@ export default function App() {
             <Route index element={<AdminOverview />} />
             <Route path="categories" element={<Categories />} />
             <Route path="verification" element={<Verification />} />
+            <Route path="users" element={<AdminUsers />} />
+            <Route path="services" element={<AdminServices />} />
+            <Route path="bookings" element={<AdminBookings />} />
+            <Route path="reviews" element={<AdminReviews />} />
+            <Route path="complaints" element={<Complaints />} />
+            <Route path="analytics" element={lazyPage(<Analytics />)} />
+            <Route path="settings" element={<AdminSettings />} />
             <Route path="*" element={<Navigate to="/admin" replace />} />
           </Route>
         </Route>

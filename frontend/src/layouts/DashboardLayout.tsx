@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Bell, LogOut, Menu, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { fetchNotifications } from '@/services/endpoints';
+import { useRealtime } from '@/hooks/useRealtime';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { navByRole } from '@/features/navigation';
@@ -20,7 +21,8 @@ export function DashboardLayout() {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const hasBell = user?.role === 'CUSTOMER' || user?.role === 'PROVIDER';
-  const notifications = useQuery({ queryKey: ['notifications'], queryFn: fetchNotifications, enabled: hasBell, refetchInterval: 30_000 });
+  const notifications = useQuery({ queryKey: ['notifications'], queryFn: fetchNotifications, enabled: hasBell, refetchInterval: 60_000 });
+  useRealtime(hasBell && !!user);
   const unread = notifications.data?.unread ?? 0;
   if (!user) return null;
 

@@ -109,6 +109,10 @@ export function AdminOverview() {
     { label: 'Providers', value: data.providers },
     { label: 'Verified providers', value: data.verifiedProviders },
     { label: 'Unverified providers', value: data.unverifiedProviders },
+    { label: 'Total bookings', value: data.bookings },
+    { label: 'Completed bookings', value: data.completedBookings },
+    { label: 'Pending bookings', value: data.pendingBookings },
+    { label: 'Awaiting verification', value: data.pendingProviders },
   ];
   return (
     <>
@@ -118,7 +122,7 @@ export function AdminOverview() {
       ) : (
         <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {isLoading
-            ? Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-24" />)
+            ? Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-24" />)
             : cards?.map((c) => (
                 <div key={c.label} className="rounded-xl border border-line bg-white p-5">
                   <dt className="text-sm text-ink-muted">{c.label}</dt>

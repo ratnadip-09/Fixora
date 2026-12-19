@@ -2,7 +2,7 @@
 
 Full-stack local service-booking marketplace: React + Vite + TypeScript + Tailwind (frontend), Node + Express + TypeScript (backend), PostgreSQL + Prisma (database).
 
-**Status: Levels 1–3 complete (Foundation, Core marketplace, Booking system).** See the roadmap at the bottom.
+**Status: Levels 1–4 complete (Foundation, Core marketplace, Booking system, Advanced features).** See the roadmap at the bottom.
 
 ## Architecture
 
@@ -93,10 +93,19 @@ Quick alternative for a scratch database: `npm run db:constraints`.
 - **Notifications** are stored in PostgreSQL and the UI polls every 30 s (bell with unread count, mark read, mark all read). Socket.IO push is Level 4.
 - **Integration test against a real database:** `TEST_DATABASE_URL=postgresql://… npm run test:integration` fires 10 simultaneous bookings at one slot and attempts a raw overlapping insert. It is skipped when the variable is unset.
 
+## Level 4 notes
+
+- **Reviews:** only the customer of a `COMPLETED` booking can review it, once (`Review.bookingId` is unique, and the API checks first). Creating a review, recalculating `ProviderProfile.ratingAvg/ratingCount` and notifying the provider happen in one transaction. Hiding a review (admin) recalculates the rating. Public pages show reviewers as "First L." only.
+- **Real-time:** the API serves Socket.IO on the same port as REST. Clients authenticate the handshake with their access token and join a private `user:<id>` room. Notifications are saved in PostgreSQL first and pushed **after the transaction commits**, so a rolled-back change never sends an alert. The bell also polls every 60 s as a fallback, and a deployment that blocks WebSockets keeps working (just not instantly).
+- **Admin:** users (suspend/activate: also revokes refresh tokens; admin accounts are protected), provider verification, categories, services (hide), bookings (no street addresses), reviews (hide), complaints (status + response, reporter is notified), analytics, and a read-only view of the server's booking rules.
+- **Analytics:** monthly buckets are computed from real rows for the last 12 months (UTC). That's ideal at portfolio scale; at very large scale switch the admin queries to SQL `date_trunc` aggregates.
+- **Complaints:** customers file them from a booking page ("Report a problem"). The API also accepts them from providers (`POST /api/complaints`); a provider-side form is not built yet.
+- **Known limitation:** a suspended user's *access token* (15 min) still works until it expires, and an open socket stays connected until it reconnects. Login, refresh and search visibility are blocked immediately. Level 5 can add a per-request status check.
+
 ## Tests
 
 ```bash
-cd backend  && npm test    # auth, validation, RBAC, session revocation (Prisma mocked; real-DB booking tests arrive in Level 3)
+cd backend  && npm test    # auth, RBAC, marketplace, booking workflow, reviews, favorites, complaints, analytics, Socket.IO (Prisma mocked; real sockets)
 cd frontend && npm test    # landing page component test
 ```
 
@@ -111,4 +120,5 @@ cd frontend && npm test    # landing page component test
 - [x] **Level 1 – Foundation** (this commit)
 - [x] **Level 2 – Core marketplace**: provider profiles, service CRUD, admin categories + provider verification, search/filter/sort, location discovery, signed Cloudinary uploads
 - [x] **Level 3 – Booking system**: weekly availability, slot generation, transactional booking, accept/reject/start/complete/cancel, stored notifications
-- [ ] Level 4 – Advanced features · [ ] Level 5 – Production readiness
+- [x] **Level 4 – Advanced features**: reviews & ratings, favorites, complaints, full admin dashboard, analytics & earnings charts, real-time Socket.IO notifications
+- [ ] Level 5 – Production readiness

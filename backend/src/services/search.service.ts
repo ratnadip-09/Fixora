@@ -104,6 +104,10 @@ export const searchService = {
         id: true, businessName: true, bio: true, experienceYears: true, city: true, serviceRadiusKm: true,
         portfolioImages: true, ratingAvg: true, ratingCount: true, createdAt: true,
         user: { select: { avatarUrl: true } },
+        reviews: {
+          where: { isHidden: false }, orderBy: { createdAt: 'desc' }, take: 20,
+          select: { id: true, rating: true, comment: true, providerReply: true, repliedAt: true, createdAt: true, customer: { select: { name: true } } },
+        },
         services: {
           where: { isActive: true, category: { isActive: true } },
           orderBy: { createdAt: 'desc' },
@@ -112,6 +116,14 @@ export const searchService = {
       },
     });
     if (!p) return null;
-    return { ...p, services: p.services.map((s) => ({ ...s, basePrice: Number(s.basePrice) })) };
+    return {
+      ...p,
+      // Reviewer privacy: first name and last initial only.
+      reviews: p.reviews.map(({ customer, ...r }) => {
+        const [first, ...rest] = customer.name.split(' ');
+        return { ...r, reviewer: rest.length ? `${first} ${rest[rest.length - 1][0]}.` : first };
+      }),
+      services: p.services.map((s) => ({ ...s, basePrice: Number(s.basePrice) })),
+    };
   },
 };

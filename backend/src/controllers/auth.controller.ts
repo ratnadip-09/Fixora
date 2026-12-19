@@ -1,0 +1,51 @@
+import type { CookieOptions, Response } from 'express';
+import { env, isProd } from '../config/env';
+import { authService } from '../services/auth.service';
+import { asyncHandler } from '../utils/asyncHandler';
+
+const REFRESH_COOKIE = 'fixora_rt';
+
+// Frontend (Vercel) and API (Render) live on different sites in production,
+// so the cookie must be SameSite=None; Secure there. httpOnly keeps it away from JS (XSS).
+const cookieOptions: CookieOptions = {
+  httpOnly: true,
+  secure: isProd,
+  sameSite: isProd ? 'none' : 'lax',
+  path: '/api/auth',
+};
+
+const setRefreshCookie = (res: Response, token: string) =>
+  res.cookie(REFRESH_COOKIE, token, {
+    ...cookieOptions,
+    maxAge: env.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000,
+  });
+
+export const authController = {
+  register: asyncHandler(async (req, res) => {
+    const { user, accessToken, refreshToken } = await authService.register(req.body);
+    setRefreshCookie(res, refreshToken);
+    res.status(201).json({ user, accessToken });
+  }),
+
+  login: asyncHandler(async (req, res) => {
+    const { user, accessToken, refreshToken } = await authService.login(req.body);
+    setRefreshCookie(res, refreshToken);
+    res.json({ user, accessToken });
+  }),
+
+  refresh: asyncHandler(async (req, res) => {
+    const { user, accessToken, refreshToken } = await authService.refresh(req.cookies?.[REFRESH_COOKIE]);
+    setRefreshCookie(res, refreshToken);
+    res.json({ user, accessToken });
+  }),
+
+  logout: asyncHandler(async (req, res) => {
+    await authService.logout(req.cookies?.[REFRESH_COOKIE]);
+    res.clearCookie(REFRESH_COOKIE, cookieOptions);
+    res.status(204).end();
+  }),
+
+  me: asyncHandler(async (req, res) => {
+    res.json({ user: await authService.me(req.auth!.userId) });
+  }),
+};

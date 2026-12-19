@@ -1,0 +1,23 @@
+import rateLimit from 'express-rate-limit';
+import { isTest } from '../config/env';
+
+const common = {
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: () => isTest,
+};
+
+export const apiLimiter = rateLimit({
+  ...common,
+  windowMs: 15 * 60 * 1000,
+  limit: 300,
+  message: { error: { code: 'RATE_LIMITED', message: 'Too many requests. Try again shortly.' } },
+});
+
+/** Stricter limiter for login/register to slow down credential stuffing. */
+export const authLimiter = rateLimit({
+  ...common,
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  message: { error: { code: 'RATE_LIMITED', message: 'Too many attempts. Try again in a few minutes.' } },
+});

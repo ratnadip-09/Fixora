@@ -1,0 +1,41 @@
+import type { Prisma } from '@prisma/client';
+import { prisma } from '../config/prisma';
+
+const withProfile = {
+  providerProfile: {
+    select: { id: true, businessName: true, verificationStatus: true, verificationNote: true },
+  },
+} satisfies Prisma.UserInclude;
+
+export const userRepository = {
+  findByEmail: (email: string) =>
+    prisma.user.findUnique({ where: { email }, include: withProfile }),
+
+  findById: (id: string) => prisma.user.findUnique({ where: { id }, include: withProfile }),
+
+  /** Nested create => user and provider profile are written atomically. */
+  create: (data: {
+    email: string;
+    passwordHash: string;
+    name: string;
+    phone?: string;
+    role: 'CUSTOMER' | 'PROVIDER';
+    businessName?: string;
+  }) =>
+    prisma.user.create({
+      data: {
+        email: data.email,
+        passwordHash: data.passwordHash,
+        name: data.name,
+        phone: data.phone,
+        role: data.role,
+        ...(data.role === 'PROVIDER' && data.businessName
+          ? { providerProfile: { create: { businessName: data.businessName } } }
+          : {}),
+      },
+      include: withProfile,
+    }),
+
+  bumpTokenVersion: (id: string) =>
+    prisma.user.update({ where: { id }, data: { tokenVersion: { increment: 1 } } }),
+};

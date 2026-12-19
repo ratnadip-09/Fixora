@@ -10,6 +10,11 @@ const schema = z.object({
   JWT_REFRESH_SECRET: z.string().min(32, 'JWT_REFRESH_SECRET must be at least 32 characters'),
   ACCESS_TOKEN_TTL: z.string().default('15m'),
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(7),
+  // Booking rules
+  BOOKING_MIN_NOTICE_HOURS: z.coerce.number().min(0).default(2),
+  BOOKING_MAX_ADVANCE_DAYS: z.coerce.number().int().positive().default(60),
+  CANCEL_CUTOFF_HOURS: z.coerce.number().min(0).default(2),
+  SLOT_STEP_MINUTES: z.coerce.number().int().min(5).max(120).default(30),
   // Optional: image uploads are disabled (HTTP 503) until all three are set.
   CLOUDINARY_CLOUD_NAME: z.string().optional(),
   CLOUDINARY_API_KEY: z.string().optional(),

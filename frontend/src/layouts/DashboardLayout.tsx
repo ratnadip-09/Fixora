@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
-import { LogOut, Menu, X } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { Bell, LogOut, Menu, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { fetchNotifications } from '@/services/endpoints';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { navByRole } from '@/features/navigation';
@@ -16,6 +19,9 @@ export function DashboardLayout() {
   const { notify } = useToast();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const hasBell = user?.role === 'CUSTOMER' || user?.role === 'PROVIDER';
+  const notifications = useQuery({ queryKey: ['notifications'], queryFn: fetchNotifications, enabled: hasBell, refetchInterval: 30_000 });
+  const unread = notifications.data?.unread ?? 0;
   if (!user) return null;
 
   const onLogout = async () => {
@@ -55,6 +61,13 @@ export function DashboardLayout() {
           </button>
           <div className="hidden lg:block" />
           <div className="flex items-center gap-3">
+            {hasBell && (
+              <Link to={`/${user.role.toLowerCase()}/notifications`} className="relative rounded-lg p-2 text-ink-soft hover:bg-slate-100"
+                aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}>
+                <Bell className="h-5 w-5" aria-hidden />
+                {unread > 0 && <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-white">{unread > 9 ? '9+' : unread}</span>}
+              </Link>
+            )}
             <div className="text-right">
               <p className="text-sm font-semibold leading-tight">{user.name}</p>
               <Badge tone="primary">{roleLabel[user.role]}</Badge>

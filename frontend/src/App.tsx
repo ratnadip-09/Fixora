@@ -15,6 +15,12 @@ import CustomerProfile from '@/pages/customer/Profile';
 import MyServices from '@/pages/provider/MyServices';
 import ServiceForm from '@/pages/provider/ServiceForm';
 import ProfileSettings from '@/pages/provider/ProfileSettings';
+import Book from '@/pages/Book';
+import Notifications from '@/pages/Notifications';
+import MyBookings from '@/pages/customer/MyBookings';
+import BookingDetails from '@/pages/customer/BookingDetails';
+import { Appointments, BookingRequests } from '@/pages/provider/BookingsList';
+import Availability from '@/pages/provider/Availability';
 import Categories from '@/pages/admin/Categories';
 import Verification from '@/pages/admin/Verification';
 
@@ -31,6 +37,12 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Route>
 
+        <Route element={<ProtectedRoute roles={['CUSTOMER']} />}>
+          <Route element={<PublicLayout />}>
+            <Route path="book/:serviceId" element={<Book />} />
+          </Route>
+        </Route>
+
         <Route element={<GuestRoute />}>
           <Route path="login" element={<Login />} />
           <Route path="register" element={<Register />} />
@@ -40,6 +52,9 @@ export default function App() {
           <Route path="customer" element={<DashboardLayout />}>
             <Route index element={<CustomerOverview />} />
             <Route path="profile" element={<CustomerProfile />} />
+            <Route path="bookings" element={<MyBookings />} />
+            <Route path="bookings/:id" element={<BookingDetails />} />
+            <Route path="notifications" element={<Notifications />} />
             <Route path="*" element={<Navigate to="/customer" replace />} />
           </Route>
         </Route>
@@ -50,6 +65,10 @@ export default function App() {
             <Route path="services/new" element={<ServiceForm />} />
             <Route path="services/:id/edit" element={<ServiceForm />} />
             <Route path="profile" element={<ProfileSettings />} />
+            <Route path="requests" element={<BookingRequests />} />
+            <Route path="appointments" element={<Appointments />} />
+            <Route path="availability" element={<Availability />} />
+            <Route path="notifications" element={<Notifications />} />
             <Route path="*" element={<Navigate to="/provider" replace />} />
           </Route>
         </Route>

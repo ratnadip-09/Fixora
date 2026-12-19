@@ -13,9 +13,13 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:deploy": "prisma migrate deploy",
     "prisma:seed": "prisma db seed",
-    "db:reset": "prisma migrate reset"
+    "db:reset": "prisma migrate reset",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "db:constraints": "prisma db execute --file prisma/sql/booking_constraints.sql --schema prisma/schema.prisma"
   },
-  "prisma": { "seed": "tsx prisma/seed.ts" },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
   "dependencies": {
     "@prisma/client": "5.22.0",
     "bcrypt": "5.1.1",
@@ -26,6 +30,7 @@
     "express-rate-limit": "7.4.1",
     "helmet": "8.0.0",
     "jsonwebtoken": "9.0.2",
+    "luxon": "^3.5.0",
     "morgan": "1.10.0",
     "zod": "3.23.8"
   },
@@ -35,6 +40,7 @@
     "@types/cors": "2.8.17",
     "@types/express": "4.17.21",
     "@types/jsonwebtoken": "9.0.7",
+    "@types/luxon": "^3.4.2",
     "@types/morgan": "1.9.9",
     "@types/node": "20.17.6",
     "@types/supertest": "6.0.2",

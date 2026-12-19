@@ -104,6 +104,8 @@ model ProviderProfile {
   latitude           Float?
   longitude          Float?
   serviceRadiusKm    Int                @default(10)
+  // IANA zone. Weekly availability ("09:00") and slot dates are interpreted in this zone.
+  timeZone           String             @default("Asia/Kolkata")
   // Denormalised aggregates, maintained in the review transaction (Level 4).
   ratingAvg          Float              @default(0)
   ratingCount        Int                @default(0)
@@ -207,6 +209,8 @@ model Booking {
   addressId      String?
   // Immutable snapshot so history survives address edits/deletes.
   serviceAddress String
+  // City only is shown to a provider until they accept (privacy).
+  serviceCity    String
   startsAt       DateTime
   endsAt         DateTime
   status         BookingStatus @default(PENDING)
@@ -214,6 +218,7 @@ model Booking {
   estimatedPrice Decimal       @db.Decimal(10, 2)
   finalPrice     Decimal?      @db.Decimal(10, 2)
   cancelReason   String?
+  cancelledByRole Role?
   cancelledAt    DateTime?
   completedAt    DateTime?
   createdAt      DateTime      @default(now())

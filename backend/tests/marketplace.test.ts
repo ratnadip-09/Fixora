@@ -6,6 +6,7 @@ const db = vi.hoisted(() => ({
   serviceCategory: { findFirst: vi.fn(), findMany: vi.fn() },
   service: { create: vi.fn(), updateMany: vi.fn(), findFirst: vi.fn(), findMany: vi.fn(), count: vi.fn(), deleteMany: vi.fn() },
   booking: { count: vi.fn() },
+  notification: { create: vi.fn() },
   $transaction: vi.fn(),
 }));
 vi.mock('../src/config/prisma', () => ({ prisma: db }));
@@ -110,10 +111,12 @@ describe('admin and uploads', () => {
   it('verification is admin-only', async () => {
     const body = { status: 'VERIFIED' };
     expect((await request(app).patch(`/api/admin/providers/${uuid}/verification`).set('Authorization', as('PROVIDER')).send(body)).status).toBe(403);
-    db.providerProfile.update.mockResolvedValue({ id: uuid, verificationStatus: 'VERIFIED', verificationNote: null });
+    db.$transaction.mockImplementation(async (fn: (tx: unknown) => unknown) => fn(db));
+    db.providerProfile.update.mockResolvedValue({ id: uuid, userId: 'u9', verificationStatus: 'VERIFIED', verificationNote: null });
     const ok = await request(app).patch(`/api/admin/providers/${uuid}/verification`).set('Authorization', as('ADMIN')).send(body);
     expect(ok.status).toBe(200);
     expect(db.providerProfile.update.mock.calls[0][0].data.verifiedAt).toBeInstanceOf(Date);
+    expect(db.notification.create.mock.calls[0][0].data).toMatchObject({ userId: 'u9', type: 'PROVIDER_VERIFICATION' });
   });
 
   it('category management is admin-only', async () => {

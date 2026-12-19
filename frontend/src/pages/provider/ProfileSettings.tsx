@@ -16,6 +16,9 @@ import { Input } from '@/components/ui/Input';
 import { PageHeading } from '@/components/ui/PageHeading';
 import { AccountForm } from '../customer/AccountForm';
 
+const validZone = (tz: string) => { try { new Intl.DateTimeFormat(undefined, { timeZone: tz }); return true; } catch { return false; } };
+const zones: string[] = (Intl as unknown as { supportedValuesOf?: (k: string) => string[] }).supportedValuesOf?.('timeZone') ?? [];
+
 // Numbers are kept as strings in the form so empty fields stay empty.
 const intStr = (min: number, max: number, msg: string) =>
   z.string().refine((s) => s === '' || (/^\d+$/.test(s) && +s >= min && +s <= max), msg);
@@ -30,6 +33,7 @@ const schema = z
     latitude: coord(90, 'Latitude must be between -90 and 90'),
     longitude: coord(180, 'Longitude must be between -180 and 180'),
     serviceRadiusKm: intStr(1, 200, 'Enter 1–200'),
+    timeZone: z.string().refine(validZone, 'Choose a valid time zone, e.g. Asia/Kolkata'),
   })
   .refine((d) => (d.latitude === '') === (d.longitude === ''), { path: ['longitude'], message: 'Enter both latitude and longitude' });
 type Values = z.infer<typeof schema>;
@@ -47,7 +51,7 @@ export default function ProfileSettings() {
     setPortfolio(data.portfolioImages);
     reset({
       businessName: data.businessName, bio: data.bio ?? '', experienceYears: String(data.experienceYears), city: data.city ?? '',
-      latitude: data.latitude?.toString() ?? '', longitude: data.longitude?.toString() ?? '', serviceRadiusKm: String(data.serviceRadiusKm),
+      latitude: data.latitude?.toString() ?? '', longitude: data.longitude?.toString() ?? '', serviceRadiusKm: String(data.serviceRadiusKm), timeZone: data.timeZone,
     });
   }, [data, reset]);
 
@@ -64,7 +68,7 @@ export default function ProfileSettings() {
         experienceYears: v.experienceYears === '' ? undefined : +v.experienceYears,
         serviceRadiusKm: v.serviceRadiusKm === '' ? undefined : +v.serviceRadiusKm,
         ...(v.latitude !== '' ? { latitude: +v.latitude, longitude: +v.longitude } : {}),
-        portfolioImages: portfolio,
+        timeZone: v.timeZone, portfolioImages: portfolio,
       });
       await qc.invalidateQueries({ queryKey: ['my-profile'] });
       notify('success', 'Business profile saved.');
@@ -98,6 +102,10 @@ export default function ProfileSettings() {
           </div>
           <Button type="button" variant="secondary" size="sm" onClick={locate}><LocateFixed className="h-4 w-4" aria-hidden />Use my current location</Button>
           <Input label="Service radius (km)" type="number" min={1} hint="How far you’re willing to travel." error={errors.serviceRadiusKm?.message} {...register('serviceRadiusKm')} />
+          <div>
+            <Input label="Business time zone" list="zones" hint="Your availability hours are interpreted in this zone." error={errors.timeZone?.message} {...register('timeZone')} />
+            <datalist id="zones">{zones.map((z) => <option key={z} value={z} />)}</datalist>
+          </div>
           <ImageUploader label="Work portfolio (up to 8 images)" folder="portfolio" value={portfolio} onChange={setPortfolio} max={8} />
           <Button type="submit" loading={isSubmitting}>Save profile</Button>
         </form>

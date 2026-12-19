@@ -75,6 +75,10 @@ async function seedDemo() {
       ],
     });
   }
+  if ((await prisma.providerAvailability.count({ where: { providerId } })) === 0) {
+    // Monday–Saturday, 09:00–17:00 (provider time zone)
+    await prisma.providerAvailability.createMany({ data: [1, 2, 3, 4, 5, 6].map((dayOfWeek) => ({ providerId, dayOfWeek, startTime: '09:00', endTime: '17:00' })) });
+  }
   console.log('Demo provider ready: demo.provider@fixora.local / DemoPass123');
 }
 

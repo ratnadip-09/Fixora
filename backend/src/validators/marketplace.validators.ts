@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isValidZone } from '../utils/slots';
 import { emptyToUndefined } from './common';
 
 const opt = <T extends z.ZodTypeAny>(s: T) => z.preprocess(emptyToUndefined, s.optional());
@@ -19,6 +20,7 @@ export const providerProfileSchema = z.object({
   latitude: opt(z.coerce.number().min(-90).max(90)),
   longitude: opt(z.coerce.number().min(-180).max(180)),
   serviceRadiusKm: z.coerce.number().int().min(1).max(200).optional(),
+  timeZone: z.string().refine(isValidZone, 'Unknown time zone').optional(),
   portfolioImages: z.array(z.string().url().max(500)).max(12).optional(),
 });
 

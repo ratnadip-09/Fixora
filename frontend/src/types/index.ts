@@ -107,6 +107,7 @@ export interface ProviderProfile {
   latitude: number | null;
   longitude: number | null;
   serviceRadiusKm: number;
+  timeZone: string;
   portfolioImages: string[];
   verificationStatus: VerificationStatus;
   verificationNote: string | null;
@@ -129,3 +130,51 @@ export interface AdminProvider {
   user: { name: string; email: string; phone: string | null; status: string };
   _count: { services: number };
 }
+
+export type BookingStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+
+export interface Booking {
+  id: string;
+  status: BookingStatus;
+  startsAt: string;
+  endsAt: string;
+  notes: string | null;
+  estimatedPrice: number;
+  finalPrice: number | null;
+  cancelReason: string | null;
+  cancelledByRole: 'CUSTOMER' | 'PROVIDER' | null;
+  createdAt: string;
+  serviceCity: string;
+  /** null for providers until the booking is accepted */
+  serviceAddress: string | null;
+  hasReview: boolean;
+  service: { id: string; title: string; priceUnit: PriceUnit; durationMinutes: number; category: { name: string } };
+  provider: { id: string; businessName: string; timeZone: string; avatarUrl?: string | null; phone?: string | null };
+  customer?: { name: string; phone: string | null };
+}
+
+export interface SlotsResponse {
+  date: string;
+  timeZone: string;
+  durationMinutes: number;
+  slots: string[];
+}
+
+export interface AvailabilityWindow {
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+}
+
+export interface AppNotification {
+  id: string;
+  type: string;
+  title: string;
+  message: string;
+  data: { bookingId?: string } | null;
+  isRead: boolean;
+  createdAt: string;
+}
+
+export interface CustomerSummary { total: number; upcoming: number; completed: number; pending: number }
+export interface ProviderSummary2 extends CustomerSummary { earnings: number; ratingAvg: number; ratingCount: number }

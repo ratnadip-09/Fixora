@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { CalendarClock, Clock, MapPin, Star } from 'lucide-react';
+import { Clock, MapPin, Star } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { fetchService } from '@/services/endpoints';
 import { getErrorMessage } from '@/services/api';
@@ -8,9 +8,11 @@ import { Badge } from '@/components/ui/Badge';
 import { ErrorState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { buttonStyles } from '@/components/ui/Button';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function ServiceDetail() {
   const { id = '' } = useParams();
+  const { user } = useAuth();
   const { data: s, isLoading, error, refetch } = useQuery({ queryKey: ['service', id], queryFn: () => fetchService(id), retry: false });
 
   if (isLoading) return <div className="container-page space-y-4 py-12"><Skeleton className="h-10 w-2/3" /><Skeleton className="h-48" /></div>;
@@ -45,10 +47,11 @@ export default function ServiceDetail() {
             {s.provider.ratingCount ? `${s.provider.ratingAvg.toFixed(1)} · ${s.provider.ratingCount} reviews` : 'No reviews yet'}
           </p>
         </div>
-        <div className="mt-5 flex gap-2 rounded-lg bg-primary-50 p-3 text-sm text-primary-800">
-          <CalendarClock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-          Online booking opens in the next release. You can already compare providers and prices.
-        </div>
+        {user && user.role !== 'CUSTOMER' ? (
+          <p className="mt-5 rounded-lg bg-slate-100 p-3 text-sm text-ink-soft">Sign in with a customer account to book this service.</p>
+        ) : (
+          <Link to={`/book/${s.id}`} className={buttonStyles('primary', 'lg', 'mt-5 w-full')}>Book this service</Link>
+        )}
       </aside>
     </div>
   );

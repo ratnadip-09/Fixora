@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { bookingController } from '../controllers/booking.controller';
 import { adminController } from '../controllers/admin.controller';
 import { authController } from '../controllers/auth.controller';
 import { categoryController } from '../controllers/category.controller';
@@ -7,9 +8,10 @@ import { providerController } from '../controllers/provider.controller';
 import { publicController } from '../controllers/public.controller';
 import { userController } from '../controllers/user.controller';
 import { authenticate, authorize } from '../middleware/auth';
-import { authLimiter } from '../middleware/rateLimit';
+import { authLimiter, bookingLimiter } from '../middleware/rateLimit';
 import { validate } from '../middleware/validate';
 import { loginSchema, registerSchema } from '../validators/auth.validators';
+import { availabilitySchema, bookingStatusSchema, createBookingSchema, listBookingsQuery, slotsQuery } from '../validators/booking.validators';
 import { idParam } from '../validators/common';
 import {
   categorySchema, providerProfileSchema, searchSchema, serviceSchema, serviceUpdateSchema, updateProfileSchema, verificationSchema,
@@ -18,6 +20,8 @@ import {
 const router = Router();
 const provider = [authenticate, authorize('PROVIDER')] as const;
 const admin = [authenticate, authorize('ADMIN')] as const;
+const customer = [authenticate, authorize('CUSTOMER')] as const;
+const party = [authenticate, authorize('CUSTOMER', 'PROVIDER')] as const;
 
 router.get('/health', (_req, res) => res.json({ status: 'ok' }));
 
@@ -43,9 +47,29 @@ router.get('/search', validate({ query: searchSchema }), publicController.search
 router.get('/services/:id', validate({ params: idParam }), publicController.service);
 router.get('/providers/:id', validate({ params: idParam }), publicController.provider);
 
+router.get('/services/:id/slots', validate({ params: idParam, query: slotsQuery }), bookingController.slots);
+
+// ── Customer bookings
+router.post('/bookings', ...customer, bookingLimiter, validate({ body: createBookingSchema }), bookingController.create);
+router.get('/bookings', ...customer, validate({ query: listBookingsQuery }), bookingController.list);
+router.get('/bookings/summary', ...customer, bookingController.summary);
+router.get('/bookings/:id', ...customer, validate({ params: idParam }), bookingController.get);
+// Shared status transitions: the service decides which actions each role may take.
+router.patch('/bookings/:id/status', ...party, validate({ params: idParam, body: bookingStatusSchema }), bookingController.transition);
+
+// ── Notifications (any signed-in user)
+router.get('/notifications', authenticate, bookingController.notifications);
+router.post('/notifications/read-all', authenticate, bookingController.markAllRead);
+router.patch('/notifications/:id/read', authenticate, validate({ params: idParam }), bookingController.markRead);
+
 // ── Provider workspace
 router.get('/provider/profile', ...provider, providerController.getProfile);
 router.patch('/provider/profile', ...provider, validate({ body: providerProfileSchema }), providerController.updateProfile);
+router.get('/provider/availability', ...provider, bookingController.getAvailability);
+router.put('/provider/availability', ...provider, validate({ body: availabilitySchema }), bookingController.setAvailability);
+router.get('/provider/bookings', ...provider, validate({ query: listBookingsQuery }), bookingController.list);
+router.get('/provider/bookings/summary', ...provider, bookingController.summary);
+router.get('/provider/bookings/:id', ...provider, validate({ params: idParam }), bookingController.get);
 router.get('/provider/services', ...provider, providerController.listServices);
 router.post('/provider/services', ...provider, validate({ body: serviceSchema }), providerController.createService);
 router.get('/provider/services/:id', ...provider, validate({ params: idParam }), providerController.getService);

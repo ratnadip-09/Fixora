@@ -2,7 +2,7 @@
 
 Full-stack local service-booking marketplace: React + Vite + TypeScript + Tailwind (frontend), Node + Express + TypeScript (backend), PostgreSQL + Prisma (database).
 
-**Status: Level 1 (Foundation) complete.** See the roadmap at the bottom.
+**Status: Levels 1–2 complete (Foundation, Core marketplace).** See the roadmap at the bottom.
 
 ## Architecture
 
@@ -58,6 +58,15 @@ npm run dev                          # http://localhost:5173
 
 Commit the generated `backend/prisma/migrations/` folder.
 
+## Level 2 notes
+
+- **Discovery visibility:** public search, service and provider pages only return *active* services of providers whose status is `VERIFIED` and whose account is `ACTIVE`. Sign up as a provider, then sign in as admin → *Provider verification* → Verify.
+- **Local demo data (optional):** `SEED_DEMO=true npm run prisma:seed` adds a verified provider in Imphal (`demo.provider@fixora.local` / `DemoPass123`) with two services. Ignored in production.
+- **Location search:** the DB narrows by a lat/lng bounding box, exact haversine distance is computed in the API (candidate cap 500). Exact provider coordinates are never returned publicly. For large datasets move this to PostGIS.
+- **Uploads:** set `CLOUDINARY_*` in `backend/.env`. The API signs the request; the browser uploads directly. Without credentials the API returns `503 UPLOADS_DISABLED` and the uploader shows that error.
+- **Map display:** no map tiles are rendered yet; discovery uses browser geolocation + coordinates. A Leaflet/OpenStreetMap map is a good Level 5 polish item.
+- **Availability filter:** needs provider schedules, so it ships in Level 3 with availability management.
+
 ## Tests
 
 ```bash
@@ -74,4 +83,5 @@ cd frontend && npm test    # landing page component test
 ## Roadmap
 
 - [x] **Level 1 – Foundation** (this commit)
-- [ ] Level 2 – Core marketplace · [ ] Level 3 – Booking system · [ ] Level 4 – Advanced features · [ ] Level 5 – Production readiness
+- [x] **Level 2 – Core marketplace**: provider profiles, service CRUD, admin categories + provider verification, search/filter/sort, location discovery, signed Cloudinary uploads
+- [ ] Level 3 – Booking system · [ ] Level 4 – Advanced features · [ ] Level 5 – Production readiness

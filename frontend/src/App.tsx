@@ -9,6 +9,14 @@ import Register from '@/pages/auth/Register';
 import Landing from '@/pages/Landing';
 import NotFound from '@/pages/NotFound';
 import Services from '@/pages/Services';
+import ServiceDetail from '@/pages/ServiceDetail';
+import ProviderDetail from '@/pages/ProviderDetail';
+import CustomerProfile from '@/pages/customer/Profile';
+import MyServices from '@/pages/provider/MyServices';
+import ServiceForm from '@/pages/provider/ServiceForm';
+import ProfileSettings from '@/pages/provider/ProfileSettings';
+import Categories from '@/pages/admin/Categories';
+import Verification from '@/pages/admin/Verification';
 
 export default function App() {
   return (
@@ -18,6 +26,8 @@ export default function App() {
         <Route element={<PublicLayout />}>
           <Route index element={<Landing />} />
           <Route path="services" element={<Services />} />
+          <Route path="services/:id" element={<ServiceDetail />} />
+          <Route path="providers/:id" element={<ProviderDetail />} />
           <Route path="*" element={<NotFound />} />
         </Route>
 
@@ -29,18 +39,25 @@ export default function App() {
         <Route element={<ProtectedRoute roles={['CUSTOMER']} />}>
           <Route path="customer" element={<DashboardLayout />}>
             <Route index element={<CustomerOverview />} />
+            <Route path="profile" element={<CustomerProfile />} />
             <Route path="*" element={<Navigate to="/customer" replace />} />
           </Route>
         </Route>
         <Route element={<ProtectedRoute roles={['PROVIDER']} />}>
           <Route path="provider" element={<DashboardLayout />}>
             <Route index element={<ProviderOverview />} />
+            <Route path="services" element={<MyServices />} />
+            <Route path="services/new" element={<ServiceForm />} />
+            <Route path="services/:id/edit" element={<ServiceForm />} />
+            <Route path="profile" element={<ProfileSettings />} />
             <Route path="*" element={<Navigate to="/provider" replace />} />
           </Route>
         </Route>
         <Route element={<ProtectedRoute roles={['ADMIN']} />}>
           <Route path="admin" element={<DashboardLayout />}>
             <Route index element={<AdminOverview />} />
+            <Route path="categories" element={<Categories />} />
+            <Route path="verification" element={<Verification />} />
             <Route path="*" element={<Navigate to="/admin" replace />} />
           </Route>
         </Route>

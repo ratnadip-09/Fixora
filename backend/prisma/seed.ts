@@ -43,6 +43,39 @@ async function main() {
     console.log(`Admin ready: ${email.toLowerCase()}`);
   }
   console.log(`Seeded ${categories.length} categories.`);
+
+  // Opt-in demo data for local development only: SEED_DEMO=true npm run prisma:seed
+  if (process.env.SEED_DEMO === 'true' && process.env.NODE_ENV !== 'production') await seedDemo();
+}
+
+async function seedDemo() {
+  const plumbing = await prisma.serviceCategory.findUniqueOrThrow({ where: { slug: 'plumbing' } });
+  const cleaning = await prisma.serviceCategory.findUniqueOrThrow({ where: { slug: 'home-cleaning' } });
+  const user = await prisma.user.upsert({
+    where: { email: 'demo.provider@fixora.local' },
+    update: {},
+    create: {
+      email: 'demo.provider@fixora.local', name: 'Demo Provider', role: Role.PROVIDER,
+      passwordHash: await bcrypt.hash('DemoPass123', 12),
+      providerProfile: {
+        create: {
+          businessName: 'Demo Home Care', bio: 'Local demo provider for development.', experienceYears: 6,
+          city: 'Imphal', latitude: 24.817, longitude: 93.9368, serviceRadiusKm: 15, verificationStatus: 'VERIFIED', verifiedAt: new Date(),
+        },
+      },
+    },
+    include: { providerProfile: true },
+  });
+  const providerId = user.providerProfile!.id;
+  if ((await prisma.service.count({ where: { providerId } })) === 0) {
+    await prisma.service.createMany({
+      data: [
+        { providerId, categoryId: plumbing.id, title: 'Tap and pipe leak repair', description: 'Diagnosis and repair of leaking taps, joints and pipes.', basePrice: 499, durationMinutes: 60 },
+        { providerId, categoryId: cleaning.id, title: 'Deep home cleaning', description: 'Full-home deep clean including kitchen and bathrooms.', basePrice: 1499, durationMinutes: 240 },
+      ],
+    });
+  }
+  console.log('Demo provider ready: demo.provider@fixora.local / DemoPass123');
 }
 
 main()

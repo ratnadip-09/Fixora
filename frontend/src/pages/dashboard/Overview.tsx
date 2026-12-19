@@ -4,19 +4,13 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { fetchAdminStats } from '@/services/endpoints';
 import { getErrorMessage } from '@/services/api';
+import { PageHeading } from '@/components/ui/PageHeading';
 import { Badge } from '@/components/ui/Badge';
 import { buttonStyles } from '@/components/ui/Button';
 import { EmptyState, ErrorState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 
-function Heading({ title, subtitle }: { title: string; subtitle: string }) {
-  return (
-    <div className="mb-8">
-      <h1 className="text-2xl font-extrabold sm:text-3xl">{title}</h1>
-      <p className="mt-1 text-ink-muted">{subtitle}</p>
-    </div>
-  );
-}
+const Heading = PageHeading;
 
 export function CustomerOverview() {
   const { user } = useAuth();

@@ -1,6 +1,54 @@
-import type { AdminStats, Category, User } from '@/types';
+import type {
+  AdminCategory, AdminProvider, AdminStats, Category, MyService, ProviderProfile, PublicProvider,
+  SearchItem, SearchResult, User, VerificationStatus,
+} from '@/types';
 import { api } from './api';
 
-export const fetchCategories = () => api.get<{ categories: Category[] }>('/categories').then((r) => r.data.categories);
-export const fetchAdminStats = () => api.get<AdminStats>('/admin/stats').then((r) => r.data);
-export const fetchMe = () => api.get<{ user: User }>('/auth/me').then((r) => r.data.user);
+const data = <T,>(p: Promise<{ data: T }>) => p.then((r) => r.data);
+
+// Public
+export const fetchCategories = () => data(api.get<{ categories: Category[] }>('/categories')).then((d) => d.categories);
+export const searchServices = (params: Record<string, string | number | undefined>) =>
+  data(api.get<SearchResult>('/search', { params }));
+export const fetchService = (id: string) => data(api.get<{ service: SearchItem }>(`/services/${id}`)).then((d) => d.service);
+export const fetchProvider = (id: string) => data(api.get<{ provider: PublicProvider }>(`/providers/${id}`)).then((d) => d.provider);
+
+// Account
+export const fetchMe = () => data(api.get<{ user: User }>('/auth/me')).then((d) => d.user);
+export const updateMe = (body: { name?: string; phone?: string; avatarUrl?: string }) =>
+  data(api.patch<{ user: User }>('/users/me', body)).then((d) => d.user);
+
+// Provider workspace
+export const fetchMyProfile = () => data(api.get<{ profile: ProviderProfile }>('/provider/profile')).then((d) => d.profile);
+export const updateMyProfile = (body: Partial<Omit<ProviderProfile, 'id' | 'verificationStatus' | 'verificationNote'>>) =>
+  data(api.patch<{ profile: ProviderProfile }>('/provider/profile', body)).then((d) => d.profile);
+export const fetchMyServices = () => data(api.get<{ services: MyService[] }>('/provider/services')).then((d) => d.services);
+export const fetchMyService = (id: string) => data(api.get<{ service: MyService }>(`/provider/services/${id}`)).then((d) => d.service);
+export type ServicePayload = Pick<MyService, 'categoryId' | 'title' | 'description' | 'basePrice' | 'priceUnit' | 'durationMinutes'> & { isActive?: boolean };
+export const createService = (body: ServicePayload) => data(api.post<{ service: MyService }>('/provider/services', body));
+export const updateService = (id: string, body: Partial<ServicePayload>) => data(api.patch<{ service: MyService }>(`/provider/services/${id}`, body));
+export const deleteService = (id: string) => api.delete(`/provider/services/${id}`);
+
+// Admin
+export const fetchAdminStats = () => data(api.get<AdminStats>('/admin/stats'));
+export const fetchAdminCategories = () => data(api.get<{ categories: AdminCategory[] }>('/admin/categories')).then((d) => d.categories);
+export const createCategory = (body: { name: string; description: string }) => data(api.post('/admin/categories', body));
+export const updateCategory = (id: string, body: Partial<{ name: string; description: string; isActive: boolean }>) => data(api.patch(`/admin/categories/${id}`, body));
+export const fetchAdminProviders = (status?: VerificationStatus) =>
+  data(api.get<{ providers: AdminProvider[] }>('/admin/providers', { params: { status } })).then((d) => d.providers);
+export const setVerification = (id: string, status: VerificationStatus, note?: string) =>
+  data(api.patch(`/admin/providers/${id}/verification`, { status, note }));
+
+// Uploads (signed direct upload to Cloudinary)
+export async function uploadImage(file: File, folder: 'avatars' | 'portfolio' | 'categories'): Promise<string> {
+  const sig = await data(api.post<{ cloudName: string; apiKey: string; timestamp: number; signature: string; folder: string }>('/uploads/signature', { folder }));
+  const form = new FormData();
+  form.append('file', file);
+  form.append('api_key', sig.apiKey);
+  form.append('timestamp', String(sig.timestamp));
+  form.append('signature', sig.signature);
+  form.append('folder', sig.folder);
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${sig.cloudName}/image/upload`, { method: 'POST', body: form });
+  if (!res.ok) throw new Error('Upload failed');
+  return (await res.json()).secure_url as string;
+}

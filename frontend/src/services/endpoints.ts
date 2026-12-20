@@ -21,6 +21,9 @@ export const fetchMe = () => data(api.get<{ user: User }>('/auth/me')).then((d) 
 export const updateMe = (body: { name?: string; phone?: string; avatarUrl?: string }) =>
   data(api.patch<{ user: User }>('/users/me', body)).then((d) => d.user);
 
+export const changePassword = (body: { currentPassword: string; newPassword: string }) =>
+  data(api.post<{ user: User; accessToken: string }>('/auth/change-password', body));
+
 // Provider workspace
 export const fetchMyProfile = () => data(api.get<{ profile: ProviderProfile }>('/provider/profile')).then((d) => d.profile);
 export const updateMyProfile = (body: Partial<Omit<ProviderProfile, 'id' | 'verificationStatus' | 'verificationNote'>>) =>

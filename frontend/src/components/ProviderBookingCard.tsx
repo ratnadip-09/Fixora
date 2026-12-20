@@ -7,6 +7,7 @@ import { bookingAction } from '@/services/endpoints';
 import type { Booking } from '@/types';
 import { formatDateTime, formatDuration, formatPrice } from '@/utils/format';
 import { BookingStatusBadge } from '@/components/BookingStatusBadge';
+import { ComplaintForm } from '@/components/ComplaintForm';
 import { Button } from '@/components/ui/Button';
 
 type Mode = null | 'reject' | 'cancel' | 'complete';
@@ -79,6 +80,7 @@ export function ProviderBookingCard({ b }: { b: Booking }) {
           {b.status === 'IN_PROGRESS' && <Button size="sm" onClick={() => setMode('complete')}>Complete job</Button>}
         </div>
       )}
+      <div className="mt-3"><ComplaintForm bookingId={b.id} /></div>
     </li>
   );
 }

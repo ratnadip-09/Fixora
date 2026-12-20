@@ -14,6 +14,7 @@ import { Textarea } from '@/components/ui/Field';
 import { ImageUploader } from '@/components/ui/ImageUploader';
 import { Input } from '@/components/ui/Input';
 import { PageHeading } from '@/components/ui/PageHeading';
+import { ChangePasswordForm } from '@/components/ChangePasswordForm';
 import { AccountForm } from '../customer/AccountForm';
 
 const validZone = (tz: string) => { try { new Intl.DateTimeFormat(undefined, { timeZone: tz }); return true; } catch { return false; } };
@@ -109,6 +110,7 @@ export default function ProfileSettings() {
           <ImageUploader label="Work portfolio (up to 8 images)" folder="portfolio" value={portfolio} onChange={setPortfolio} max={8} />
           <Button type="submit" loading={isSubmitting}>Save profile</Button>
         </form>
+        <ChangePasswordForm />
       </div>
     </>
   );

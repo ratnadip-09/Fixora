@@ -45,6 +45,12 @@ export const authController = {
     res.status(204).end();
   }),
 
+  changePassword: asyncHandler(async (req, res) => {
+    const { user, accessToken, refreshToken } = await authService.changePassword(req.auth!.userId, req.body.currentPassword, req.body.newPassword);
+    setRefreshCookie(res, refreshToken);
+    res.json({ user, accessToken });
+  }),
+
   me: asyncHandler(async (req, res) => {
     res.json({ user: await authService.me(req.auth!.userId) });
   }),

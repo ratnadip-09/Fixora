@@ -159,6 +159,7 @@ model Service {
 
   @@index([providerId])
   @@index([categoryId, isActive])
+  @@index([isActive, createdAt])
   @@index([basePrice])
 }
 
@@ -233,6 +234,7 @@ model Booking {
 
   @@index([customerId, status])
   @@index([providerId, startsAt])
+  @@index([customerId, startsAt])
   @@index([providerId, status])
   @@index([createdAt])
   // Level 3 adds a raw-SQL migration: btree_gist EXCLUDE constraint on
@@ -258,6 +260,7 @@ model Review {
   provider ProviderProfile @relation(fields: [providerId], references: [id], onDelete: Cascade)
 
   @@index([providerId, createdAt])
+  @@index([customerId])
   // Level 4 migration adds: CHECK (rating BETWEEN 1 AND 5)
 }
 

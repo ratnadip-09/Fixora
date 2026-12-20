@@ -1,8 +1,12 @@
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { io as connect, type Socket } from 'socket.io-client';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { closeSockets, initSockets, publishNotifications } from '../src/sockets';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+
+const status = vi.hoisted(() => ({ value: 'ACTIVE' as string | null }));
+vi.mock('../src/services/account-status.service', () => ({ getAccountStatus: async () => status.value, invalidateAccountStatus: () => undefined }));
+
+import { closeSockets, disconnectUser, initSockets, publishNotifications } from '../src/sockets';
 import { signAccessToken } from '../src/utils/jwt';
 
 let server: http.Server;
@@ -48,5 +52,17 @@ describe('real-time notifications', () => {
     expect((await received).title).toBe('Booking accepted');
     await new Promise((r) => setTimeout(r, 100));
     expect(bobGot).toBe(false);
+  });
+
+  it('refuses suspended accounts and drops live connections on suspension', async () => {
+    status.value = 'SUSPENDED';
+    expect((await once<Error>(open(signAccessToken({ sub: 'carol', role: 'CUSTOMER' })), 'connect_error')).message).toBe('unauthorized');
+
+    status.value = 'ACTIVE';
+    const dave = open(signAccessToken({ sub: 'dave', role: 'CUSTOMER' }));
+    await once(dave, 'connect');
+    const closed = once<string>(dave, 'disconnect');
+    disconnectUser('dave');
+    expect(await closed).toBe('io server disconnect');
   });
 });

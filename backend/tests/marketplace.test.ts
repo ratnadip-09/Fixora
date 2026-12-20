@@ -10,6 +10,7 @@ const db = vi.hoisted(() => ({
   $transaction: vi.fn(),
 }));
 vi.mock('../src/config/prisma', () => ({ prisma: db }));
+vi.mock('../src/services/account-status.service', () => ({ getAccountStatus: vi.fn(async () => 'ACTIVE'), invalidateAccountStatus: vi.fn() }));
 
 import { createApp } from '../src/app';
 import { haversineKm } from '../src/utils/geo';

@@ -13,7 +13,7 @@ import { Select, Textarea } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
 import { PageHeading } from '@/components/ui/PageHeading';
 
-const num = (msg: string) => ({ invalid_type_error: msg, required_error: msg });
+const num = (msg: string) => ({ error: msg }); // zod 4: one `error` option replaces invalid_type_error/required_error
 const schema = z.object({
   categoryId: z.string().uuid('Choose a category'),
   title: z.string().trim().min(3, 'Enter at least 3 characters').max(100),

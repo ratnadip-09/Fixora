@@ -3,7 +3,8 @@ import { prisma } from '../config/prisma';
 import { ApiError } from '../utils/ApiError';
 import { env } from '../config/env';
 import { slugify } from '../utils/slug';
-import { publishNotifications } from '../sockets';
+import { disconnectUser, publishNotifications } from '../sockets';
+import { invalidateAccountStatus } from './account-status.service';
 import { notificationService } from './notification.service';
 
 type CategoryInput = { name: string; description: string; imageUrl?: string; isActive?: boolean };
@@ -89,11 +90,14 @@ export const adminService = {
     const target = await prisma.user.findUnique({ where: { id }, select: { id: true, role: true } });
     if (!target) throw ApiError.notFound('User not found');
     if (target.role === 'ADMIN' || target.id === adminId) throw ApiError.forbidden('Administrator accounts can’t be suspended here');
-    return prisma.user.update({
+    const updated = await prisma.user.update({
       where: { id },
       data: { status, ...(status === 'SUSPENDED' ? { tokenVersion: { increment: 1 } } : {}) },
       select: { id: true, status: true },
     });
+    invalidateAccountStatus(id); // takes effect on the very next request
+    if (status === 'SUSPENDED') disconnectUser(id);
+    return updated;
   },
 
   // ── Services

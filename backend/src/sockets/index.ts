@@ -1,6 +1,7 @@
 import type http from 'node:http';
 import { Server } from 'socket.io';
 import { env } from '../config/env';
+import { getAccountStatus } from '../services/account-status.service';
 import { verifyAccessToken } from '../utils/jwt';
 
 let io: Server | null = null;
@@ -9,10 +10,12 @@ let io: Server | null = null;
 export function initSockets(server: http.Server) {
   io = new Server(server, { cors: { origin: env.CLIENT_URL, credentials: true } });
 
-  io.use((socket, next) => {
+  io.use(async (socket, next) => {
     try {
       // Verified at connect time; clients pass a fresh token on every (re)connect.
-      socket.data.userId = verifyAccessToken(String(socket.handshake.auth?.token ?? '')).sub;
+      const userId = verifyAccessToken(String(socket.handshake.auth?.token ?? '')).sub;
+      if ((await getAccountStatus(userId)) !== 'ACTIVE') throw new Error('inactive');
+      socket.data.userId = userId;
       next();
     } catch {
       next(new Error('unauthorized'));
@@ -23,6 +26,9 @@ export function initSockets(server: http.Server) {
   });
   return io;
 }
+
+/** Drops every live connection of a user (used when an account is suspended). */
+export const disconnectUser = (userId: string) => io?.in(`user:${userId}`).disconnectSockets(true);
 
 export const closeSockets = () => io?.close();
 

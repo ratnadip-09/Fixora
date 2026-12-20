@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { engagementController as eng } from '../controllers/engagement.controller';
 import { bookingController } from '../controllers/booking.controller';
+import { prisma } from '../config/prisma';
 import { adminController } from '../controllers/admin.controller';
 import { authController } from '../controllers/auth.controller';
 import { categoryController } from '../controllers/category.controller';
@@ -9,9 +10,10 @@ import { providerController } from '../controllers/provider.controller';
 import { publicController } from '../controllers/public.controller';
 import { userController } from '../controllers/user.controller';
 import { authenticate, authorize } from '../middleware/auth';
+import { requireTrustedOrigin } from '../middleware/origin';
 import { authLimiter, bookingLimiter } from '../middleware/rateLimit';
 import { validate } from '../middleware/validate';
-import { loginSchema, registerSchema } from '../validators/auth.validators';
+import { changePasswordSchema, loginSchema, registerSchema } from '../validators/auth.validators';
 import { availabilitySchema, bookingStatusSchema, createBookingSchema, listBookingsQuery, slotsQuery } from '../validators/booking.validators';
 import { idParam } from '../validators/common';
 import {
@@ -29,12 +31,22 @@ const customer = [authenticate, authorize('CUSTOMER')] as const;
 const party = [authenticate, authorize('CUSTOMER', 'PROVIDER')] as const;
 
 router.get('/health', (_req, res) => res.json({ status: 'ok' }));
+// Readiness: also proves the database connection works (used by the host's health check).
+router.get('/health/ready', async (_req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.json({ status: 'ready' });
+  } catch {
+    res.status(503).json({ status: 'database unavailable' });
+  }
+});
 
 // ── Auth
 router.post('/auth/register', authLimiter, validate({ body: registerSchema }), authController.register);
 router.post('/auth/login', authLimiter, validate({ body: loginSchema }), authController.login);
-router.post('/auth/refresh', authController.refresh);
-router.post('/auth/logout', authController.logout);
+router.post('/auth/refresh', requireTrustedOrigin, authController.refresh);
+router.post('/auth/logout', requireTrustedOrigin, authController.logout);
+router.post('/auth/change-password', authLimiter, requireTrustedOrigin, authenticate, validate({ body: changePasswordSchema }), authController.changePassword);
 router.get('/auth/me', authenticate, authController.me);
 
 // ── Current user

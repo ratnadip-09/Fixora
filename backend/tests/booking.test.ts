@@ -61,6 +61,8 @@ vi.mock('../src/config/prisma', () => {
   return { prisma };
 });
 
+vi.mock('../src/services/account-status.service', () => ({ getAccountStatus: vi.fn(async () => 'ACTIVE'), invalidateAccountStatus: vi.fn() }));
+
 import { createApp } from '../src/app';
 import { signAccessToken } from '../src/utils/jwt';
 

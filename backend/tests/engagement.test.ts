@@ -16,6 +16,7 @@ const db = vi.hoisted(() => {
   return d;
 });
 vi.mock('../src/config/prisma', () => ({ prisma: db }));
+vi.mock('../src/services/account-status.service', () => ({ getAccountStatus: vi.fn(async () => 'ACTIVE'), invalidateAccountStatus: vi.fn() }));
 
 import { createApp } from '../src/app';
 import { monthKeys } from '../src/services/analytics.service';

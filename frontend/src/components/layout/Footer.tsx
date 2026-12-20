@@ -14,7 +14,9 @@ export function Footer() {
           <ul className="mt-3 space-y-2 text-sm">
             <li><Link className="hover:text-white" to="/services">Browse services</Link></li>
             <li><Link className="hover:text-white" to="/#how-it-works">How it works</Link></li>
-            <li><Link className="hover:text-white" to="/#faq">FAQ</Link></li>
+            <li><Link className="hover:text-white" to="/faq">FAQ</Link></li>
+            <li><Link className="hover:text-white" to="/about">About us</Link></li>
+            <li><Link className="hover:text-white" to="/contact">Contact us</Link></li>
           </ul>
         </div>
         <div>
@@ -27,7 +29,7 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-white/10 py-5 text-center text-xs text-slate-500">
-        © {new Date().getFullYear()} Fixora. All rights reserved.
+        <Link className="hover:text-white" to="/terms">Terms</Link> · <Link className="hover:text-white" to="/privacy">Privacy</Link> · © {new Date().getFullYear()} Fixora. All rights reserved.
       </div>
     </footer>
   );

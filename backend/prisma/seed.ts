@@ -1,3 +1,4 @@
+
 import { PrismaClient, Role } from '@prisma/client';
 import bcrypt from 'bcrypt';
 
@@ -16,75 +17,164 @@ const categories = [
   ['Computer and Laptop Repair', 'computer-and-laptop-repair', 'Hardware fixes, OS and software issues, upgrades and data recovery.'],
 ] as const;
 
-async function main() {
+async function seedCategories() {
   for (const [name, slug, description] of categories) {
     await prisma.serviceCategory.upsert({
       where: { slug },
-      update: {},
+      update: { name, description },
       create: { name, slug, description },
     });
   }
 
-  const email = process.env.ADMIN_EMAIL;
-  const password = process.env.ADMIN_PASSWORD;
-  if (!email || !password) {
-    console.warn('ADMIN_EMAIL / ADMIN_PASSWORD not set – skipping admin creation.');
-  } else {
-    await prisma.user.upsert({
-      where: { email: email.toLowerCase() },
-      update: {},
-      create: {
-        email: email.toLowerCase(),
-        name: 'Fixora Admin',
-        role: Role.ADMIN,
-        passwordHash: await bcrypt.hash(password, 12),
-      },
-    });
-    console.log(`Admin ready: ${email.toLowerCase()}`);
-  }
-  console.log(`Seeded ${categories.length} categories.`);
+  console.log(`Successfully seeded ${categories.length} categories.`);
+}
 
-  // Opt-in demo data for local development only: SEED_DEMO=true npm run prisma:seed
-  if (process.env.SEED_DEMO === 'true' && process.env.NODE_ENV !== 'production') await seedDemo();
+async function seedAdmin() {
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const password = process.env.ADMIN_PASSWORD;
+
+  if (!email || !password) {
+    console.warn('Admin credentials not configured. Skipping Admin creation.');
+    return;
+  }
+
+  if (password.length < 12) {
+    throw new Error('ADMIN_PASSWORD must contain at least 12 characters.');
+  }
+
+  const passwordHash = await bcrypt.hash(password, 12);
+
+  const existingUser = await prisma.user.findUnique({
+    where: { email },
+  });
+
+  if (existingUser && existingUser.role !== Role.ADMIN) {
+    throw new Error(
+      `The email ${email} already belongs to a non-admin account. Use a separate admin email.`,
+    );
+  }
+
+  await prisma.user.upsert({
+    where: { email },
+    update: {
+      name: 'Fixora Admin',
+      passwordHash,
+    },
+    create: {
+      email,
+      name: 'Fixora Admin',
+      role: Role.ADMIN,
+      passwordHash,
+    },
+  });
+
+  console.log(`Admin account ready: ${email}`);
 }
 
 async function seedDemo() {
-  const plumbing = await prisma.serviceCategory.findUniqueOrThrow({ where: { slug: 'plumbing' } });
-  const cleaning = await prisma.serviceCategory.findUniqueOrThrow({ where: { slug: 'home-cleaning' } });
+  const plumbing = await prisma.serviceCategory.findUniqueOrThrow({
+    where: { slug: 'plumbing' },
+  });
+
+  const cleaning = await prisma.serviceCategory.findUniqueOrThrow({
+    where: { slug: 'home-cleaning' },
+  });
+
   const user = await prisma.user.upsert({
     where: { email: 'demo.provider@fixora.local' },
     update: {},
     create: {
-      email: 'demo.provider@fixora.local', name: 'Demo Provider', role: Role.PROVIDER,
+      email: 'demo.provider@fixora.local',
+      name: 'Demo Provider',
+      role: Role.PROVIDER,
       passwordHash: await bcrypt.hash('DemoPass123', 12),
       providerProfile: {
         create: {
-          businessName: 'Demo Home Care', bio: 'Local demo provider for development.', experienceYears: 6,
-          city: 'Imphal', latitude: 24.817, longitude: 93.9368, serviceRadiusKm: 15, verificationStatus: 'VERIFIED', verifiedAt: new Date(),
+          businessName: 'Demo Home Care',
+          bio: 'Local demo provider for development.',
+          experienceYears: 6,
+          city: 'Imphal',
+          latitude: 24.817,
+          longitude: 93.9368,
+          serviceRadiusKm: 15,
+          verificationStatus: 'VERIFIED',
+          verifiedAt: new Date(),
         },
       },
     },
-    include: { providerProfile: true },
+    include: {
+      providerProfile: true,
+    },
   });
-  const providerId = user.providerProfile!.id;
-  if ((await prisma.service.count({ where: { providerId } })) === 0) {
+
+  if (!user.providerProfile) {
+    throw new Error('Demo provider profile is missing.');
+  }
+
+  const providerId = user.providerProfile.id;
+
+  if (
+    (await prisma.service.count({ where: { providerId } })) === 0
+  ) {
     await prisma.service.createMany({
       data: [
-        { providerId, categoryId: plumbing.id, title: 'Tap and pipe leak repair', description: 'Diagnosis and repair of leaking taps, joints and pipes.', basePrice: 499, durationMinutes: 60 },
-        { providerId, categoryId: cleaning.id, title: 'Deep home cleaning', description: 'Full-home deep clean including kitchen and bathrooms.', basePrice: 1499, durationMinutes: 240 },
+        {
+          providerId,
+          categoryId: plumbing.id,
+          title: 'Tap and pipe leak repair',
+          description: 'Diagnosis and repair of leaking taps, joints and pipes.',
+          basePrice: 499,
+          durationMinutes: 60,
+        },
+        {
+          providerId,
+          categoryId: cleaning.id,
+          title: 'Deep home cleaning',
+          description: 'Full-home deep clean including kitchen and bathrooms.',
+          basePrice: 1499,
+          durationMinutes: 240,
+        },
       ],
     });
   }
-  if ((await prisma.providerAvailability.count({ where: { providerId } })) === 0) {
-    // Monday–Saturday, 09:00–17:00 (provider time zone)
-    await prisma.providerAvailability.createMany({ data: [1, 2, 3, 4, 5, 6].map((dayOfWeek) => ({ providerId, dayOfWeek, startTime: '09:00', endTime: '17:00' })) });
+
+  if (
+    (await prisma.providerAvailability.count({ where: { providerId } })) === 0
+  ) {
+    await prisma.providerAvailability.createMany({
+      data: [1, 2, 3, 4, 5, 6].map((dayOfWeek) => ({
+        providerId,
+        dayOfWeek,
+        startTime: '09:00',
+        endTime: '17:00',
+      })),
+    });
   }
-  console.log('Demo provider ready: demo.provider@fixora.local / DemoPass123');
+
+  console.log('Demo Provider account ready.');
+}
+
+async function main() {
+  console.log('Starting Fixora database seeding...');
+
+  await seedCategories();
+  await seedAdmin();
+
+  if (
+    process.env.SEED_DEMO === 'true' &&
+    process.env.NODE_ENV !== 'production'
+  ) {
+    await seedDemo();
+  }
+
+  console.log('Fixora database seeding completed successfully.');
 }
 
 main()
-  .catch((e) => {
-    console.error(e);
-    process.exit(1);
+  .catch((error) => {
+    console.error('Fixora seeding failed:', error);
+    process.exitCode = 1;
   })
-  .finally(() => prisma.$disconnect());
+  .finally(async () => {
+    await prisma.$disconnect();
+  });

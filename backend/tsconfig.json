@@ -1,3 +1,4 @@
+
 {
   "compilerOptions": {
     "target": "ES2022",
@@ -10,8 +11,18 @@
     "skipLibCheck": true,
     "resolveJsonModule": true,
     "forceConsistentCasingInFileNames": true,
-    "noUncheckedIndexedAccess": false,
-    "types": ["node"]
+    "types": ["node"],
+    "noEmitOnError": true
   },
-  "include": ["src", "prisma/seed.ts", "tests", "vitest.config.ts", "vitest.integration.config.ts"]
+  "include": [
+    "src",
+    "prisma/seed.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "tests",
+    "vitest.config.ts",
+    "vitest.integration.config.ts"
+  ]
 }

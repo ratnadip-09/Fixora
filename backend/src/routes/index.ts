@@ -15,6 +15,7 @@ import { authLimiter, bookingLimiter } from '../middleware/rateLimit';
 import { validate } from '../middleware/validate';
 import { changePasswordSchema, loginSchema, registerSchema } from '../validators/auth.validators';
 import { availabilitySchema, bookingStatusSchema, createBookingSchema, listBookingsQuery, slotsQuery } from '../validators/booking.validators';
+import { paginationQuery } from '../utils/pagination';
 import { idParam } from '../validators/common';
 import {
   activeSchema, adminBookingsQuery, adminComplaintsQuery, adminReviewsQuery, adminServicesQuery, adminUsersQuery, complaintUpdateSchema,
@@ -28,6 +29,9 @@ const router = Router();
 const provider = [authenticate, authorize('PROVIDER')] as const;
 const admin = [authenticate, authorize('ADMIN')] as const;
 const customer = [authenticate, authorize('CUSTOMER')] as const;
+// Lists that used to return everything keep generous defaults (100); lists that were capped keep their old caps.
+const paged100 = validate({ query: paginationQuery(100) });
+const paged30 = validate({ query: paginationQuery(30) });
 const party = [authenticate, authorize('CUSTOMER', 'PROVIDER')] as const;
 
 router.get('/health', (_req, res) => res.json({ status: 'ok' }));
@@ -75,18 +79,18 @@ router.get('/bookings/:id', ...customer, validate({ params: idParam }), bookingC
 router.patch('/bookings/:id/status', ...party, validate({ params: idParam, body: bookingStatusSchema }), bookingController.transition);
 
 // ── Notifications (any signed-in user)
-router.get('/notifications', authenticate, bookingController.notifications);
+router.get('/notifications', authenticate, paged30, bookingController.notifications);
 router.post('/notifications/read-all', authenticate, bookingController.markAllRead);
 router.patch('/notifications/:id/read', authenticate, validate({ params: idParam }), bookingController.markRead);
 
 // ── Reviews, favorites, complaints
 router.post('/reviews', ...customer, validate({ body: createReviewSchema }), eng.createReview);
-router.get('/reviews/mine', ...customer, eng.myReviews);
-router.get('/favorites', ...customer, eng.listFavorites);
+router.get('/reviews/mine', ...customer, paged100, eng.myReviews);
+router.get('/favorites', ...customer, paged100, eng.listFavorites);
 router.put('/favorites/:providerId', ...customer, validate({ params: providerIdParam }), eng.addFavorite);
 router.delete('/favorites/:providerId', ...customer, validate({ params: providerIdParam }), eng.removeFavorite);
 router.post('/complaints', ...party, validate({ body: createComplaintSchema }), eng.createComplaint);
-router.get('/complaints/mine', ...party, eng.myComplaints);
+router.get('/complaints/mine', ...party, paged100, eng.myComplaints);
 
 // ── Provider workspace
 router.get('/provider/profile', ...provider, providerController.getProfile);
@@ -97,9 +101,9 @@ router.get('/provider/bookings', ...provider, validate({ query: listBookingsQuer
 router.get('/provider/bookings/summary', ...provider, bookingController.summary);
 router.get('/provider/bookings/:id', ...provider, validate({ params: idParam }), bookingController.get);
 router.get('/provider/analytics', ...provider, eng.providerAnalytics);
-router.get('/provider/reviews', ...provider, eng.providerReviews);
+router.get('/provider/reviews', ...provider, paged100, eng.providerReviews);
 router.post('/provider/reviews/:id/reply', ...provider, validate({ params: idParam, body: replySchema }), eng.replyReview);
-router.get('/provider/services', ...provider, providerController.listServices);
+router.get('/provider/services', ...provider, paged100, providerController.listServices);
 router.post('/provider/services', ...provider, validate({ body: serviceSchema }), providerController.createService);
 router.get('/provider/services/:id', ...provider, validate({ params: idParam }), providerController.getService);
 router.patch('/provider/services/:id', ...provider, validate({ params: idParam, body: serviceUpdateSchema }), providerController.updateService);

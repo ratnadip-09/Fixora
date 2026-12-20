@@ -1,5 +1,6 @@
 import { prisma } from '../config/prisma';
 import { ApiError } from '../utils/ApiError';
+import { pageArgs, type PageParams } from '../utils/pagination';
 import type { z } from 'zod';
 import type { providerProfileSchema, serviceSchema, serviceUpdateSchema } from '../validators/marketplace.validators';
 
@@ -36,14 +37,18 @@ export const providerService = {
     return prisma.providerProfile.update({ where: { id }, data });
   },
 
-  async listMyServices(userId: string) {
+  async listMyServices(userId: string, p: PageParams) {
     const providerId = await profileIdFor(userId);
-    const rows = await prisma.service.findMany({
-      where: { providerId },
-      orderBy: { createdAt: 'desc' },
-      include: { category: { select: { id: true, name: true, slug: true } } },
-    });
-    return rows.map(serialize);
+    const [total, rows] = await prisma.$transaction([
+      prisma.service.count({ where: { providerId } }),
+      prisma.service.findMany({
+        where: { providerId },
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        ...pageArgs(p),
+        include: { category: { select: { id: true, name: true, slug: true } } },
+      }),
+    ]);
+    return { items: rows.map(serialize), total };
   },
 
   async getMyService(userId: string, id: string) {

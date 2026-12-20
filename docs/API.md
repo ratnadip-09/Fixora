@@ -4,13 +4,15 @@ Base URL: `http://localhost:5000/api` (production: your Render URL + `/api`). Al
 
 **Auth:** send `Authorization: Bearer <accessToken>` (15-minute token returned by login/register/refresh). The refresh token lives in an httpOnly cookie scoped to `/api/auth`.
 **Roles:** `PUBLIC` · `ANY` (signed in) · `CUSTOMER` · `PROVIDER` · `ADMIN`.
-**Errors** always look like `{ "error": { "code": "…", "message": "…", "details": [{ "field": "…", "message": "…" }] } }`.
+**Errors** always look like `{ "error": { "code": "…", "message": "…", "details": [{ "field": "…", "message": "…" }], "requestId": "…" } }`; `requestId` equals the `X-Request-Id` response header.
+**Pagination:** list endpoints accept `?page=&pageSize=` (max 100) and add `total, page, pageSize, pages` next to their original key.
 
 | Status | Codes you may see |
 |---|---|
 | 400 | `VALIDATION_ERROR`, `BAD_REQUEST` |
 | 401 | `UNAUTHORIZED` |
 | 403 | `FORBIDDEN`, `ACCOUNT_SUSPENDED`, `BAD_ORIGIN` |
+| 413 | `PAYLOAD_TOO_LARGE` |
 | 404 | `NOT_FOUND` (also returned for other people's bookings, to avoid id probing) |
 | 409 | `CONFLICT`, `SLOT_UNAVAILABLE` |
 | 429 | `RATE_LIMITED` |
@@ -36,7 +38,7 @@ Base URL: `http://localhost:5000/api` (production: your Render URL + `/api`). Al
 | Method & path | Role | Description |
 |---|---|---|
 | PATCH `/users/me` | ANY | `{ name?, phone?, avatarUrl? }` (empty string clears phone/avatar). |
-| POST `/uploads/signature` | ANY | `{ folder: avatars\|portfolio\|categories }` → signed Cloudinary upload params. 503 `UPLOADS_DISABLED` until configured. |
+| POST `/uploads/signature` | ANY | `{ folder: avatars\|portfolio\|categories }` → signed Cloudinary upload params (`allowedFormats`, optional `uploadPreset` must be sent exactly as returned). 503 `UPLOADS_DISABLED` until configured. |
 
 ## Public discovery
 | Method & path | Role | Description |

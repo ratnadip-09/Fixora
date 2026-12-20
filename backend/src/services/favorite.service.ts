@@ -1,5 +1,6 @@
 import { prisma } from '../config/prisma';
 import { ApiError } from '../utils/ApiError';
+import { pageArgs, type PageParams } from '../utils/pagination';
 
 export const favoriteService = {
   async add(customerId: string, providerId: string) {
@@ -11,12 +12,17 @@ export const favoriteService = {
 
   remove: (customerId: string, providerId: string) => prisma.favorite.deleteMany({ where: { customerId, providerId } }),
 
-  async list(customerId: string) {
-    const rows = await prisma.favorite.findMany({
-      where: { customerId, provider: { verificationStatus: 'VERIFIED', user: { status: 'ACTIVE' } } },
-      orderBy: { createdAt: 'desc' },
+  async list(customerId: string, p: PageParams) {
+    const where = { customerId, provider: { verificationStatus: 'VERIFIED' as const, user: { status: 'ACTIVE' as const } } };
+    const [total, rows] = await prisma.$transaction([
+      prisma.favorite.count({ where }),
+      prisma.favorite.findMany({
+      where,
+      ...pageArgs(p),
+      orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
       select: { createdAt: true, provider: { select: { id: true, businessName: true, city: true, ratingAvg: true, ratingCount: true, user: { select: { avatarUrl: true } }, _count: { select: { services: { where: { isActive: true } } } } } } },
-    });
-    return rows.map((r) => r.provider);
+      }),
+    ]);
+    return { items: rows.map((r) => r.provider), total };
   },
 };

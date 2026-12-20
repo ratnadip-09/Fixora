@@ -3,6 +3,7 @@ import { DateTime } from 'luxon';
 import { env } from '../config/env';
 import { prisma } from '../config/prisma';
 import { ApiError } from '../utils/ApiError';
+import { pageArgs } from '../utils/pagination';
 import { calendarDateIn, dayRangeUtc, generateSlots } from '../utils/slots';
 import type { BookingStatusInput, CreateBookingInput, ListBookingsQuery } from '../validators/booking.validators';
 import { ACTIVE_STATUSES } from './availability.service';
@@ -86,9 +87,11 @@ export const bookingService = {
         if (!valid.some((s) => s.getTime() === start.getTime())) throw slotTaken();
 
         const a = input.address;
-        const address = await tx.address.create({
-          data: { userId: customerId, label: 'Booking', line1: a.line1, line2: a.line2, city: a.city, state: a.state, postalCode: a.postalCode },
-        });
+        // Reuse an identical saved address instead of piling up a duplicate row per booking.
+        const sameAddress = { userId: customerId, line1: a.line1, line2: a.line2 ?? null, city: a.city, state: a.state ?? null, postalCode: a.postalCode ?? null };
+        const address =
+          (await tx.address.findFirst({ where: sameAddress, select: { id: true } })) ??
+          (await tx.address.create({ data: { ...sameAddress, label: 'Booking' }, select: { id: true } }));
         const base = Number(service.basePrice);
         const estimatedPrice = service.priceUnit === 'HOURLY' ? Math.round(base * (service.durationMinutes / 60) * 100) / 100 : base;
 
@@ -120,11 +123,13 @@ export const bookingService = {
       q.scope === 'upcoming' ? { status: { in: ACTIVE }, endsAt: { gte: now } }
       : q.scope === 'past' ? { OR: [{ status: { notIn: ACTIVE } }, { endsAt: { lt: now } }] }
       : {};
-    const rows = await prisma.booking.findMany({
-      where: { AND: [who, scope, q.status ? { status: q.status } : {}] },
-      include, take: q.limit, orderBy: { startsAt: q.scope === 'upcoming' ? 'asc' : 'desc' },
-    });
-    return rows.map((r) => shape(r, viewer));
+    const where: Prisma.BookingWhereInput = { AND: [who, scope, q.status ? { status: q.status } : {}] };
+    const pageSize = q.pageSize ?? q.limit;
+    const [total, rows] = await prisma.$transaction([
+      prisma.booking.count({ where }),
+      prisma.booking.findMany({ where, include, ...pageArgs({ page: q.page, pageSize }), orderBy: [{ startsAt: q.scope === 'upcoming' ? 'asc' : 'desc' }, { id: 'asc' }] }),
+    ]);
+    return { items: rows.map((r) => shape(r, viewer)), total, page: q.page, pageSize };
   },
 
   async get(userId: string, viewer: 'CUSTOMER' | 'PROVIDER', id: string) {

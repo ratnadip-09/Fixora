@@ -1,45 +1,35 @@
-import type { ErrorRequestHandler, RequestHandler } from 'express';
+import type { ErrorRequestHandler, RequestHandler, Response } from 'express';
 import { Prisma } from '@prisma/client';
 import { ZodError } from 'zod';
+import { isProd } from '../config/env';
 import { ApiError } from '../utils/ApiError';
-import { isProd, isTest } from '../config/env';
 
 export const notFoundHandler: RequestHandler = (req, _res, next) => {
   next(ApiError.notFound(`Route ${req.method} ${req.originalUrl} not found`));
 };
 
-/** Single place where every error becomes a consistent JSON response. */
-export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
+/**
+ * Single place where every error becomes a consistent JSON response:
+ * `{ error: { code, message, details?, requestId } }`. The request id matches the `X-Request-Id`
+ * header and the server log line, so a user's screenshot is enough to find what happened.
+ */
+export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
+  const requestId = req.id === undefined ? undefined : String(req.id);
+  const send = (status: number, code: string, message: string, details?: unknown) =>
+    (res as Response).status(status).json({ error: { code, message, details, requestId } });
+
   if (err instanceof ZodError) {
-    return res.status(400).json({
-      error: {
-        code: 'VALIDATION_ERROR',
-        message: 'Some fields are invalid',
-        details: err.issues.map((i) => ({ field: i.path.join('.'), message: i.message })),
-      },
-    });
+    return send(400, 'VALIDATION_ERROR', 'Some fields are invalid', err.issues.map((i) => ({ field: i.path.join('.'), message: i.message })));
   }
-  if (err instanceof ApiError) {
-    return res.status(err.statusCode).json({
-      error: { code: err.code, message: err.message, details: err.details },
-    });
-  }
+  if (err instanceof ApiError) return send(err.statusCode, err.code, err.message, err.details);
+
   if (err instanceof Prisma.PrismaClientKnownRequestError) {
-    if (err.code === 'P2002') {
-      return res.status(409).json({ error: { code: 'CONFLICT', message: 'That record already exists' } });
-    }
-    if (err.code === 'P2025') {
-      return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Record not found' } });
-    }
+    if (err.code === 'P2002') return send(409, 'CONFLICT', 'That record already exists');
+    if (err.code === 'P2025') return send(404, 'NOT_FOUND', 'Record not found');
   }
-  if ((err as { type?: string })?.type === 'entity.parse.failed') {
-    return res.status(400).json({ error: { code: 'BAD_REQUEST', message: 'Malformed JSON body' } });
-  }
-  if (!isTest) console.error(err);
-  res.status(500).json({
-    error: {
-      code: 'INTERNAL_ERROR',
-      message: isProd ? 'Something went wrong on our side' : String((err as Error)?.message ?? err),
-    },
-  });
+  if ((err as { type?: string })?.type === 'entity.parse.failed') return send(400, 'BAD_REQUEST', 'Malformed JSON body');
+  if ((err as { type?: string })?.type === 'entity.too.large') return send(413, 'PAYLOAD_TOO_LARGE', 'Request body is too large');
+
+  req.log?.error({ err }, 'unhandled error');
+  return send(500, 'INTERNAL_ERROR', isProd ? 'Something went wrong on our side' : String((err as Error)?.message ?? err));
 };

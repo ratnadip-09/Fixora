@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
 import { publishNotifications } from '../sockets';
 import { ApiError } from '../utils/ApiError';
+import { pageArgs, type PageParams } from '../utils/pagination';
 import { notificationService } from './notification.service';
 
 type Tx = Prisma.TransactionClient;
@@ -42,17 +43,27 @@ export const reviewService = {
     }
   },
 
-  listMine: (customerId: string) =>
-    prisma.review.findMany({
-      where: { customerId }, orderBy: { createdAt: 'desc' }, take: 100,
+  async listMine(customerId: string, p: PageParams) {
+    const [total, items] = await prisma.$transaction([
+      prisma.review.count({ where: { customerId } }),
+      prisma.review.findMany({
+      where: { customerId }, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], ...pageArgs(p),
       select: { id: true, rating: true, comment: true, providerReply: true, createdAt: true, isHidden: true, provider: { select: { id: true, businessName: true } }, booking: { select: { id: true, service: { select: { title: true } } } } },
-    }),
+      }),
+    ]);
+    return { items, total };
+  },
 
-  async listForProvider(userId: string) {
-    return prisma.review.findMany({
-      where: { provider: { userId }, isHidden: false }, orderBy: { createdAt: 'desc' }, take: 100,
-      select: { id: true, rating: true, comment: true, providerReply: true, repliedAt: true, createdAt: true, customer: { select: { name: true } }, booking: { select: { service: { select: { title: true } } } } },
-    });
+  async listForProvider(userId: string, p: PageParams) {
+    const where = { provider: { userId }, isHidden: false };
+    const [total, items] = await prisma.$transaction([
+      prisma.review.count({ where }),
+      prisma.review.findMany({
+        where, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], ...pageArgs(p),
+        select: { id: true, rating: true, comment: true, providerReply: true, repliedAt: true, createdAt: true, customer: { select: { name: true } }, booking: { select: { service: { select: { title: true } } } } },
+      }),
+    ]);
+    return { items, total };
   },
 
   async reply(userId: string, reviewId: string, reply: string) {

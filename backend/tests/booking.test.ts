@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 // provider row guarantees in PostgreSQL. This verifies the application logic; the SQL
 // exclusion constraint is separate defence in depth (prisma/sql/booking_constraints.sql).
 const st = vi.hoisted(() => ({
-  bookings: [] as any[], notifications: [] as any[], windows: [] as any[], lock: Promise.resolve() as Promise<unknown>, seq: 0,
+  bookings: [] as any[], addresses: [] as any[], notifications: [] as any[], windows: [] as any[], lock: Promise.resolve() as Promise<unknown>, seq: 0,
 }));
 const ZONE = 'Asia/Kolkata';
 const PROVIDER = { id: 'prov-1', userId: 'prov-user', timeZone: ZONE, businessName: 'Asha Plumbing' };
@@ -20,20 +20,25 @@ vi.mock('../src/config/prisma', () => {
   const matches = (b: any, w: any = {}) =>
     (!w.id || b.id === w.id) && (!w.status || (w.status.in ? w.status.in.includes(b.status) : b.status === w.status)) &&
     (!w.providerId || b.providerId === w.providerId) && (!w.startsAt?.lt || b.startsAt < w.startsAt.lt) && (!w.endsAt?.gt || b.endsAt > w.endsAt.gt);
+  const listRows = (where: any) => {
+    const who = where.AND[0];
+    return st.bookings.filter((b) => (who.customerId ? b.customerId === who.customerId : PROVIDER.userId === who.provider.userId));
+  };
   const tx: any = {
     $queryRaw: vi.fn(async () => []),
     service: { findFirst: vi.fn(async () => SERVICE) },
     providerAvailability: { findMany: vi.fn(async ({ where }: any) => st.windows.filter((w) => w.dayOfWeek === where.dayOfWeek)) },
-    address: { create: vi.fn(async ({ data }: any) => ({ id: `addr-${++st.seq}`, ...data })) },
+    address: {
+      findFirst: vi.fn(async ({ where }: any) => st.addresses.find((a) => Object.entries(where).every(([k, v]) => a[k] === v)) ?? null),
+      create: vi.fn(async ({ data }: any) => { const a = { id: `addr-${++st.seq}`, ...data }; st.addresses.push(a); return a; }),
+    },
     notification: { create: vi.fn(async ({ data }: any) => { st.notifications.push(data); return data; }) },
     booking: {
       findMany: vi.fn(async ({ where }: any) => {
-        if (where.AND) { // list view
-          const who = where.AND[0];
-          return st.bookings.filter((b) => (who.customerId ? b.customerId === who.customerId : PROVIDER.userId === who.provider.userId)).map(hydrate);
-        }
+        if (where.AND) return listRows(where).map(hydrate); // list view
         return st.bookings.filter((b) => matches(b, where));
       }),
+      count: vi.fn(async ({ where }: any) => (where.AND ? listRows(where).length : st.bookings.filter((b) => matches(b, where)).length)),
       create: vi.fn(async ({ data }: any) => {
         const b = { id: `00000000-0000-4000-8000-${String(++st.seq).padStart(12, '0')}`, status: 'PENDING', createdAt: new Date(), cancelReason: null, finalPrice: null, ...data };
         st.bookings.push(b);
@@ -52,6 +57,7 @@ vi.mock('../src/config/prisma', () => {
   const prisma = {
     ...tx,
     $transaction: vi.fn(async (fn: any) => {
+      if (Array.isArray(fn)) return Promise.all(fn); // batch form: [count, findMany]
       const run = st.lock.then(() => fn(tx));
       st.lock = run.catch(() => undefined);
       return run;
@@ -78,7 +84,7 @@ const book = (auth: string, start: DateTime) => request(app).post('/api/bookings
 const act = (auth: string, id: string, payload: object) => request(app).patch(`/api/bookings/${id}/status`).set('Authorization', auth).send(payload);
 
 beforeEach(() => {
-  st.bookings.length = 0; st.notifications.length = 0; st.lock = Promise.resolve(); st.seq = 0;
+  st.bookings.length = 0; st.addresses.length = 0; st.notifications.length = 0; st.lock = Promise.resolve(); st.seq = 0;
   st.windows = Array.from({ length: 7 }, (_, d) => ({ dayOfWeek: d, startTime: '09:00', endTime: '17:00' }));
 });
 
@@ -132,6 +138,15 @@ describe('creating bookings', () => {
     const [a, b] = await Promise.all([book(asCust1, slotAt(14)), book(asCust2, slotAt(14))]);
     expect([a.status, b.status].sort()).toEqual([201, 409]);
     expect(st.bookings).toHaveLength(1);
+  });
+
+  it('reuses an identical saved address instead of creating a duplicate per booking', async () => {
+    await book(asCust1, slotAt(10)).expect(201);
+    await book(asCust1, slotAt(12)).expect(201);
+    expect(st.addresses).toHaveLength(1);
+    const other = await request(app).post('/api/bookings').set('Authorization', asCust1).send({ ...body(slotAt(14)), address: { line1: '99 Another Road', city: 'Imphal' } });
+    expect(other.status).toBe(201);
+    expect(st.addresses).toHaveLength(2);
   });
 
   it('a rejected booking frees the slot', async () => {

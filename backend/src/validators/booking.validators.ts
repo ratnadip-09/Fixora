@@ -46,7 +46,10 @@ export const bookingStatusSchema = z.object({
 export const listBookingsQuery = z.object({
   scope: z.enum(['upcoming', 'past', 'all']).default('all'),
   status: optional(z.enum(['PENDING', 'ACCEPTED', 'REJECTED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'])),
+  // `limit` is the original page-size parameter and stays supported; `pageSize` takes precedence.
   limit: z.coerce.number().int().min(1).max(100).default(50),
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: optional(z.coerce.number().int().min(1).max(100)),
 });
 
 export type CreateBookingInput = z.infer<typeof createBookingSchema>;

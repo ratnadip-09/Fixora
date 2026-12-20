@@ -5,20 +5,31 @@ import { complaintService } from '../services/complaint.service';
 import { favoriteService } from '../services/favorite.service';
 import { reviewService } from '../services/review.service';
 import { asyncHandler } from '../utils/asyncHandler';
+import { pageMeta } from '../utils/pagination';
 
 const uid = (req: Request) => req.auth!.userId;
+const pg = (req: Request) => req.query as unknown as { page: number; pageSize: number };
 
 export const engagementController = {
   // reviews
   createReview: asyncHandler(async (req, res) => res.status(201).json({ review: await reviewService.create(uid(req), req.body) })),
-  myReviews: asyncHandler(async (req, res) => res.json({ reviews: await reviewService.listMine(uid(req)) })),
-  providerReviews: asyncHandler(async (req, res) => res.json({ reviews: await reviewService.listForProvider(uid(req)) })),
+  myReviews: asyncHandler(async (req, res) => {
+    const { items, total } = await reviewService.listMine(uid(req), pg(req));
+    res.json({ reviews: items, ...pageMeta(total, pg(req).page, pg(req).pageSize) });
+  }),
+  providerReviews: asyncHandler(async (req, res) => {
+    const { items, total } = await reviewService.listForProvider(uid(req), pg(req));
+    res.json({ reviews: items, ...pageMeta(total, pg(req).page, pg(req).pageSize) });
+  }),
   replyReview: asyncHandler(async (req, res) => {
     await reviewService.reply(uid(req), req.params.id, req.body.reply);
     res.status(204).end();
   }),
   // favorites
-  listFavorites: asyncHandler(async (req, res) => res.json({ providers: await favoriteService.list(uid(req)) })),
+  listFavorites: asyncHandler(async (req, res) => {
+    const { items, total } = await favoriteService.list(uid(req), pg(req));
+    res.json({ providers: items, ...pageMeta(total, pg(req).page, pg(req).pageSize) });
+  }),
   addFavorite: asyncHandler(async (req, res) => {
     await favoriteService.add(uid(req), req.params.providerId);
     res.status(204).end();
@@ -29,7 +40,10 @@ export const engagementController = {
   }),
   // complaints
   createComplaint: asyncHandler(async (req, res) => res.status(201).json({ complaint: await complaintService.create(uid(req), req.auth!.role, req.body) })),
-  myComplaints: asyncHandler(async (req, res) => res.json({ complaints: await complaintService.listMine(uid(req)) })),
+  myComplaints: asyncHandler(async (req, res) => {
+    const { items, total } = await complaintService.listMine(uid(req), pg(req));
+    res.json({ complaints: items, ...pageMeta(total, pg(req).page, pg(req).pageSize) });
+  }),
   // analytics
   providerAnalytics: asyncHandler(async (req, res) => res.json(await analyticsService.provider(uid(req)))),
   adminAnalytics: asyncHandler(async (_req, res) => res.json(await analyticsService.admin())),

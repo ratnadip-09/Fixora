@@ -32,5 +32,8 @@ Things Prisma can't express (exclusion constraint, CHECK constraints, trigram in
 ## 10. Frontend
 React Query owns server state; React context owns only the session and toasts. Forms use React Hook Form + Zod that mirror (never replace) backend validation. Routes behind sign-in and rarely used pages are lazy-loaded; vendor code is split into cacheable chunks; charts load only on chart pages.
 
+## 11. Observability, pagination and upload trust (V2 Phase 0)
+Logs are structured JSON with a request id that is also returned to the client and embedded in error bodies, so support can find an exact request. List endpoints share one pagination helper and keep their original response keys (additive metadata) so no client breaks. Image URLs are only accepted from this app's own Cloudinary account and folder, and the upload signature pins formats, because trusting any `https` URL would let users store arbitrary remote content that other users' browsers then load.
+
 ## Not implemented (by design or scope)
 Online payments (earnings derive from completed bookings, so there is no `Payment` table), email verification and password reset (need an email provider), map tiles, multi-instance Socket.IO adapter, PostGIS.

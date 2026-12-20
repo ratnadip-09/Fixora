@@ -10,6 +10,9 @@ const schema = z.object({
   JWT_REFRESH_SECRET: z.string().min(32, 'JWT_REFRESH_SECRET must be at least 32 characters'),
   ACCESS_TOKEN_TTL: z.string().default('15m'),
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(7),
+  // Observability
+  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).optional(),
+  SLOW_QUERY_MS: z.coerce.number().int().positive().default(500),
   // Booking rules
   BOOKING_MIN_NOTICE_HOURS: z.coerce.number().min(0).default(2),
   BOOKING_MAX_ADVANCE_DAYS: z.coerce.number().int().positive().default(60),
@@ -19,6 +22,8 @@ const schema = z.object({
   CLOUDINARY_CLOUD_NAME: z.string().optional(),
   CLOUDINARY_API_KEY: z.string().optional(),
   CLOUDINARY_API_SECRET: z.string().optional(),
+  // Optional signed upload preset (configure size limits and moderation in the Cloudinary console).
+  CLOUDINARY_UPLOAD_PRESET: z.string().optional(),
 });
 
 const parsed = schema.safeParse(process.env);

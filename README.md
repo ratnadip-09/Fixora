@@ -2,7 +2,7 @@
 
 Full-stack local service-booking marketplace: React + Vite + TypeScript + Tailwind (frontend), Node + Express + TypeScript (backend), PostgreSQL + Prisma (database).
 
-**Status: all five levels complete.** Documentation: [API reference](docs/API.md) · [Architecture decisions](docs/ARCHITECTURE.md) · [Deployment guide](docs/DEPLOYMENT.md) See the roadmap at the bottom.
+**Status: V1 (five levels) complete; V2 in progress: Phase 0 done** (see [V2 roadmap](docs/V2_ROADMAP.md)). Documentation: [API reference](docs/API.md) · [Architecture decisions](docs/ARCHITECTURE.md) · [Deployment guide](docs/DEPLOYMENT.md) See the roadmap at the bottom.
 
 ## Architecture
 
@@ -102,8 +102,14 @@ Prisma's schema language can't express a PostgreSQL exclusion constraint or trig
 ```bash
 cd backend  && npm test    # auth, RBAC, marketplace, booking workflow, reviews, favorites, complaints, analytics, Socket.IO (Prisma mocked; real sockets)
 cd frontend && npm test    # components, pages, route guards and axe accessibility checks
-TEST_DATABASE_URL=postgresql://… npm run test:integration   # backend: real-PostgreSQL concurrency + relational rules
+TEST_DATABASE_URL=postgresql://… npm run test:integration   # backend, real PostgreSQL: concurrency, relational rules and a ~50-route HTTP journey (19 tests)
 ```
+
+## Observability and API conventions
+
+- **Logs:** JSON via `pino` (pretty in development). Every response has `X-Request-Id`; every error body carries the same `requestId`, so a user's screenshot leads straight to the log line. Queries slower than `SLOW_QUERY_MS` are logged (SQL text only).
+- **Pagination:** list endpoints accept `?page=&pageSize=` and return their original key plus `total`, `page`, `pageSize`, `pages`.
+- **Images:** only Cloudinary images from this app's account/`fixora/` folder can be saved; configure `CLOUDINARY_UPLOAD_PRESET` to enforce size limits server-side at Cloudinary.
 
 ## Security notes
 

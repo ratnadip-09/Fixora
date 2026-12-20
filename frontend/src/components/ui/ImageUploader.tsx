@@ -13,6 +13,7 @@ interface Props {
 }
 
 const MAX_MB = 5;
+const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp']; // must match the formats the server signs
 
 /** Uploads straight to Cloudinary using a server-signed request. */
 export function ImageUploader({ label, folder, value, onChange, max = 1 }: Props) {
@@ -23,7 +24,7 @@ export function ImageUploader({ label, folder, value, onChange, max = 1 }: Props
   const onFile = async (file?: File) => {
     if (!file) return;
     setError('');
-    if (!file.type.startsWith('image/')) return setError('Choose an image file (JPG, PNG or WebP).');
+    if (!ALLOWED_TYPES.includes(file.type)) return setError('Choose a JPG, PNG or WebP image.');
     if (file.size > MAX_MB * 1024 * 1024) return setError(`Images must be under ${MAX_MB} MB.`);
     setBusy(true);
     try {
@@ -56,7 +57,7 @@ export function ImageUploader({ label, folder, value, onChange, max = 1 }: Props
           </button>
         )}
       </div>
-      <input ref={input} type="file" accept="image/*" className="sr-only" aria-label={label} onChange={(e) => onFile(e.target.files?.[0])} />
+      <input ref={input} type="file" accept={ALLOWED_TYPES.join(',')} className="sr-only" aria-label={label} onChange={(e) => onFile(e.target.files?.[0])} />
       {error && <p role="alert" className="mt-1.5 text-sm text-red-600">{error}</p>}
     </div>
   );

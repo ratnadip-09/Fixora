@@ -1,15 +1,19 @@
 import { z } from 'zod';
+import { env } from '../config/env';
+import { isOwnCloudinaryImage } from '../utils/cloudinary';
 import { isValidZone } from '../utils/slots';
 import { emptyToUndefined } from './common';
 
 const opt = <T extends z.ZodTypeAny>(s: T) => z.preprocess(emptyToUndefined, s.optional());
+/** An image URL that must come from this app's own Cloudinary account. */
+const cloudinaryUrl = z.string().max(500).refine((u) => isOwnCloudinaryImage(u, env.CLOUDINARY_CLOUD_NAME), 'Upload the image through Fixora');
 /** Empty string clears the stored value (saved as NULL). */
 const clearable = <T extends z.ZodTypeAny>(s: T) => z.preprocess((v) => (v === '' ? null : v), s.nullable().optional());
 
 export const updateProfileSchema = z.object({
   name: z.string().trim().min(2).max(80).optional(),
   phone: clearable(z.string().trim().regex(/^\+?[0-9\s-]{7,15}$/, 'Enter a valid phone number')),
-  avatarUrl: clearable(z.string().url().max(500)),
+  avatarUrl: clearable(cloudinaryUrl),
 });
 
 export const providerProfileSchema = z.object({
@@ -21,7 +25,7 @@ export const providerProfileSchema = z.object({
   longitude: opt(z.coerce.number().min(-180).max(180)),
   serviceRadiusKm: z.coerce.number().int().min(1).max(200).optional(),
   timeZone: z.string().refine(isValidZone, 'Unknown time zone').optional(),
-  portfolioImages: z.array(z.string().url().max(500)).max(12).optional(),
+  portfolioImages: z.array(cloudinaryUrl).max(12).optional(),
 });
 
 export const serviceSchema = z.object({
@@ -56,7 +60,7 @@ export const searchSchema = z
 export const categorySchema = z.object({
   name: z.string().trim().min(2).max(60),
   description: z.string().trim().min(5).max(300),
-  imageUrl: opt(z.string().url().max(500)),
+  imageUrl: opt(cloudinaryUrl),
   isActive: z.boolean().optional(),
 });
 

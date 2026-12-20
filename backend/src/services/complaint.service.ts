@@ -2,6 +2,7 @@ import type { Role } from '@prisma/client';
 import { prisma } from '../config/prisma';
 import { publishNotifications } from '../sockets';
 import { ApiError } from '../utils/ApiError';
+import { pageArgs, type PageParams } from '../utils/pagination';
 import { notificationService } from './notification.service';
 
 export const complaintService = {
@@ -25,6 +26,11 @@ export const complaintService = {
     return { id: complaint.id, status: complaint.status };
   },
 
-  listMine: (userId: string) =>
-    prisma.complaint.findMany({ where: { authorId: userId }, orderBy: { createdAt: 'desc' }, take: 50, select: { id: true, subject: true, status: true, adminResponse: true, createdAt: true } }),
+  async listMine(userId: string, p: PageParams) {
+    const [total, items] = await prisma.$transaction([
+      prisma.complaint.count({ where: { authorId: userId } }),
+      prisma.complaint.findMany({ where: { authorId: userId }, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], ...pageArgs(p), select: { id: true, subject: true, status: true, adminResponse: true, createdAt: true } }),
+    ]);
+    return { items, total };
+  },
 };

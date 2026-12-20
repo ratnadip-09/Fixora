@@ -2,16 +2,17 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
-import morgan from 'morgan';
-import { env, isProd, isTest } from './config/env';
+import { env } from './config/env';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { apiLimiter } from './middleware/rateLimit';
+import { requestLogger } from './middleware/requestLogger';
 import routes from './routes';
 
 export function createApp() {
   const app = express();
 
   app.set('trust proxy', 1); // behind Render/Vercel proxies: correct client IPs for rate limiting
+  app.use(requestLogger); // first, so every later log line carries the request id
   app.use(helmet());
   app.use(
     cors({
@@ -21,7 +22,6 @@ export function createApp() {
   );
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
-  if (!isTest) app.use(morgan(isProd ? 'combined' : 'dev'));
 
   app.use('/api', apiLimiter, routes);
   app.use(notFoundHandler);

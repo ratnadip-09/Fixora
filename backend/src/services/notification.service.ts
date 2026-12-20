@@ -1,6 +1,7 @@
 import type { NotificationType, Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
 import { ApiError } from '../utils/ApiError';
+import { pageArgs, type PageParams } from '../utils/pagination';
 
 type Db = Prisma.TransactionClient;
 
@@ -9,12 +10,13 @@ export const notificationService = {
   create: (db: Db, userId: string, type: NotificationType, title: string, message: string, data?: Prisma.InputJsonValue) =>
     db.notification.create({ data: { userId, type, title, message, data } }),
 
-  async list(userId: string, limit = 30) {
-    const [items, unread] = await prisma.$transaction([
-      prisma.notification.findMany({ where: { userId }, orderBy: { createdAt: 'desc' }, take: limit }),
+  async list(userId: string, p: PageParams) {
+    const [items, unread, total] = await prisma.$transaction([
+      prisma.notification.findMany({ where: { userId }, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], ...pageArgs(p) }),
       prisma.notification.count({ where: { userId, isRead: false } }),
+      prisma.notification.count({ where: { userId } }),
     ]);
-    return { items, unread };
+    return { items, unread, total };
   },
 
   async markRead(userId: string, id: string) {

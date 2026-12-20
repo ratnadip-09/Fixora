@@ -104,6 +104,8 @@ model ProviderProfile {
   latitude           Float?
   longitude          Float?
   serviceRadiusKm    Int                @default(10)
+  // IANA zone. Weekly availability ("09:00") and slot dates are interpreted in this zone.
+  timeZone           String             @default("Asia/Kolkata")
   // Denormalised aggregates, maintained in the review transaction (Level 4).
   ratingAvg          Float              @default(0)
   ratingCount        Int                @default(0)
@@ -157,6 +159,7 @@ model Service {
 
   @@index([providerId])
   @@index([categoryId, isActive])
+  @@index([isActive, createdAt])
   @@index([basePrice])
 }
 
@@ -207,6 +210,8 @@ model Booking {
   addressId      String?
   // Immutable snapshot so history survives address edits/deletes.
   serviceAddress String
+  // City only is shown to a provider until they accept (privacy).
+  serviceCity    String
   startsAt       DateTime
   endsAt         DateTime
   status         BookingStatus @default(PENDING)
@@ -214,6 +219,7 @@ model Booking {
   estimatedPrice Decimal       @db.Decimal(10, 2)
   finalPrice     Decimal?      @db.Decimal(10, 2)
   cancelReason   String?
+  cancelledByRole Role?
   cancelledAt    DateTime?
   completedAt    DateTime?
   createdAt      DateTime      @default(now())
@@ -228,6 +234,7 @@ model Booking {
 
   @@index([customerId, status])
   @@index([providerId, startsAt])
+  @@index([customerId, startsAt])
   @@index([providerId, status])
   @@index([createdAt])
   // Level 3 adds a raw-SQL migration: btree_gist EXCLUDE constraint on
@@ -253,6 +260,7 @@ model Review {
   provider ProviderProfile @relation(fields: [providerId], references: [id], onDelete: Cascade)
 
   @@index([providerId, createdAt])
+  @@index([customerId])
   // Level 4 migration adds: CHECK (rating BETWEEN 1 AND 5)
 }
 

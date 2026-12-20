@@ -36,6 +36,10 @@ export const userRepository = {
       include: withProfile,
     }),
 
+  /** New hash + tokenVersion bump: every other session's refresh token stops working. */
+  updatePassword: (id: string, passwordHash: string) =>
+    prisma.user.update({ where: { id }, data: { passwordHash, tokenVersion: { increment: 1 } }, include: withProfile }),
+
   bumpTokenVersion: (id: string) =>
     prisma.user.update({ where: { id }, data: { tokenVersion: { increment: 1 } } }),
 };

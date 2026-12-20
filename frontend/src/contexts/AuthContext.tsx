@@ -18,6 +18,8 @@ interface AuthContextValue {
   login: (email: string, password: string) => Promise<User>;
   register: (payload: RegisterPayload) => Promise<User>;
   logout: () => Promise<void>;
+  /** Re-read the signed-in user (e.g. after editing a profile). */
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -57,6 +59,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       register: async (payload) => {
         const { data } = await api.post<{ user: User; accessToken: string }>('/auth/register', payload);
         return apply(data.user, data.accessToken);
+      },
+      refreshUser: async () => {
+        const { data } = await api.get<{ user: User }>('/auth/me');
+        setUser(data.user);
       },
       logout: async () => {
         try {

@@ -74,6 +74,16 @@ export const authService = {
     }
   },
 
+  async changePassword(userId: string, currentPassword: string, newPassword: string) {
+    const user = await userRepository.findById(userId);
+    if (!user) throw ApiError.unauthorized();
+    if (!(await bcrypt.compare(currentPassword, user.passwordHash))) {
+      throw ApiError.badRequest('Your current password is incorrect', [{ field: 'currentPassword', message: 'Incorrect password' }]);
+    }
+    const updated = await userRepository.updatePassword(userId, await bcrypt.hash(newPassword, BCRYPT_ROUNDS));
+    return { user: toPublicUser(updated), ...issueTokens(updated) }; // this device stays signed in
+  },
+
   async me(userId: string) {
     const user = await userRepository.findById(userId);
     if (!user) throw ApiError.unauthorized();

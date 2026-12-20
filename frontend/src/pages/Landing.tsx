@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import { BadgeCheck, CalendarX2, ChevronDown, ListChecks, Search, Wallet } from 'lucide-react';
+import { faqs } from '@/features/faqs';
 import { iconForCategory } from '@/features/categoryIcons';
 import { fetchCategories } from '@/services/endpoints';
 import { buttonStyles } from '@/components/ui/Button';
@@ -30,13 +31,6 @@ const reasons = [
   { icon: ListChecks, title: 'Every step tracked', text: 'Status updates and notifications keep you informed from request to completion.' },
 ];
 
-const faqs = [
-  { q: 'How do I book a service?', a: 'Create a free account, choose a service, pick an available date and time, enter your address and confirm. The provider then accepts or declines your request.' },
-  { q: 'Does it cost anything to use Fixora?', a: 'Creating an account and browsing is free. The price of each job is set by the provider and shown before you confirm.' },
-  { q: 'How are providers verified?', a: 'Providers submit a professional profile that Fixora administrators review. Only approved providers carry the verified badge.' },
-  { q: 'Can I cancel a booking?', a: 'Yes. You can cancel a pending or accepted booking from your dashboard before the service starts.' },
-  { q: 'How do I become a provider?', a: 'Register with a provider account, complete your profile and list your services. You can start receiving requests once an administrator verifies you.' },
-];
 
 export default function Landing() {
   const navigate = useNavigate();
@@ -75,7 +69,7 @@ export default function Landing() {
               <button type="submit" className={buttonStyles('primary', 'md')}>Find services</button>
             </form>
 
-            <div className="mt-5 flex flex-wrap gap-2" aria-label="Popular searches">
+            <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Popular searches">
               {isLoading
                 ? Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-8 w-24 rounded-full" />)
                 : categories?.slice(0, 5).map((c) => (

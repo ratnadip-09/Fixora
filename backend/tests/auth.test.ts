@@ -28,14 +28,16 @@ vi.mock('../src/config/prisma', () => {
           store.users.push(user);
           return clone(user);
         }),
-        update: vi.fn(async ({ where }: any) => {
+        update: vi.fn(async ({ where, data }: any) => {
           const u = store.users.find((x) => x.id === where.id);
-          u.tokenVersion += 1;
-          return u;
+          if (data.passwordHash) u.passwordHash = data.passwordHash;
+          if (data.tokenVersion) u.tokenVersion += 1;
+          return clone(u);
         }),
         count: vi.fn(async () => 0),
       },
       providerProfile: { count: vi.fn(async () => 0) },
+      booking: { count: vi.fn(async () => 0) },
       serviceCategory: { findMany: vi.fn(async () => [{ id: 'c1', name: 'Plumbing', slug: 'plumbing' }]) },
     },
   };
@@ -154,5 +156,68 @@ describe('role-based access control', () => {
     const nf = await request(app).get('/api/nope');
     expect(nf.status).toBe(404);
     expect(nf.body.error.code).toBe('NOT_FOUND');
+  });
+});
+
+
+describe('hardening', () => {
+  const register = () => request(app).post('/api/auth/register').send(valid);
+
+  it('locks out a suspended user immediately, even with a still-valid access token', async () => {
+    const reg = await register();
+    const auth = { Authorization: `Bearer ${reg.body.accessToken}` };
+    expect((await request(app).get('/api/auth/me').set(auth)).status).toBe(200);
+    store.users[0].status = 'SUSPENDED';
+    const res = await request(app).get('/api/auth/me').set(auth);
+    expect(res.status).toBe(403);
+    expect(res.body.error.code).toBe('ACCOUNT_SUSPENDED');
+  });
+
+  it('rejects tokens for accounts that no longer exist', async () => {
+    const reg = await register();
+    store.users.length = 0;
+    expect((await request(app).get('/api/auth/me').set('Authorization', `Bearer ${reg.body.accessToken}`)).status).toBe(401);
+  });
+
+  it('refuses cookie-based endpoints called from a foreign origin (CSRF)', async () => {
+    const reg = await register();
+    const cookie = reg.headers['set-cookie'];
+    const evil = await request(app).post('/api/auth/refresh').set('Cookie', cookie).set('Origin', 'https://evil.example');
+    expect(evil.status).toBe(403);
+    expect(evil.body.error.code).toBe('BAD_ORIGIN');
+    expect((await request(app).post('/api/auth/refresh').set('Cookie', cookie).set('Origin', 'http://localhost:5173')).status).toBe(200);
+  });
+
+  it('marks authenticated responses as non-cacheable', async () => {
+    const reg = await register();
+    const res = await request(app).get('/api/auth/me').set('Authorization', `Bearer ${reg.body.accessToken}`);
+    expect(res.headers['cache-control']).toBe('no-store');
+  });
+
+  it('changes the password: wrong current password fails, success revokes other sessions', async () => {
+    const reg = await register();
+    const auth = { Authorization: `Bearer ${reg.body.accessToken}` };
+    const bad = await request(app).post('/api/auth/change-password').set(auth).send({ currentPassword: 'Wrong1234', newPassword: 'Brand9New' });
+    expect(bad.status).toBe(400);
+    expect(bad.body.error.details[0].field).toBe('currentPassword');
+
+    expect((await request(app).post('/api/auth/change-password').set(auth).send({ currentPassword: 'Secret123', newPassword: 'Secret123' })).status).toBe(400);
+    expect((await request(app).post('/api/auth/change-password').set(auth).send({ currentPassword: 'Secret123', newPassword: 'weak' })).status).toBe(400);
+
+    const ok = await request(app).post('/api/auth/change-password').set(auth).send({ currentPassword: 'Secret123', newPassword: 'Brand9New' });
+    expect(ok.status).toBe(200);
+    expect(ok.body.accessToken).toBeTruthy();
+    expect(ok.body.user).not.toHaveProperty('passwordHash');
+
+    // the old session's refresh cookie is dead, the new one works
+    expect((await request(app).post('/api/auth/refresh').set('Cookie', reg.headers['set-cookie'])).status).toBe(401);
+    expect((await request(app).post('/api/auth/refresh').set('Cookie', ok.headers['set-cookie'])).status).toBe(200);
+    // and only the new password signs in
+    expect((await request(app).post('/api/auth/login').send({ email: 'asha@example.com', password: 'Secret123' })).status).toBe(401);
+    expect((await request(app).post('/api/auth/login').send({ email: 'asha@example.com', password: 'Brand9New' })).status).toBe(200);
+  });
+
+  it('requires sign-in to change a password', async () => {
+    expect((await request(app).post('/api/auth/change-password').send({ currentPassword: 'a', newPassword: 'Brand9New' })).status).toBe(401);
   });
 });

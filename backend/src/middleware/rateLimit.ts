@@ -21,3 +21,10 @@ export const authLimiter = rateLimit({
   limit: 20,
   message: { error: { code: 'RATE_LIMITED', message: 'Too many attempts. Try again in a few minutes.' } },
 });
+
+export const bookingLimiter = rateLimit({
+  ...common,
+  windowMs: 10 * 60 * 1000,
+  limit: 20,
+  message: { error: { code: 'RATE_LIMITED', message: 'Too many booking attempts. Please wait a few minutes.' } },
+});

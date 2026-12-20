@@ -8,6 +8,7 @@ export const api = axios.create({
 
 // Access token lives in memory only – never localStorage – so XSS can't read it.
 let accessToken: string | null = null;
+export const getAccessToken = () => accessToken;
 export const setAccessToken = (t: string | null) => {
   accessToken = t;
 };
@@ -37,6 +38,11 @@ export const refreshSession = () => {
 api.interceptors.response.use(
   (r) => r,
   async (error: AxiosError) => {
+    const body = (error.response?.data as ApiErrorBody | undefined)?.error;
+    if (error.response?.status === 403 && body?.code === 'ACCOUNT_SUSPENDED') {
+      setAccessToken(null);
+      window.dispatchEvent(new Event('fixora:session-expired'));
+    }
     const original = error.config as (InternalAxiosRequestConfig & { _retried?: boolean }) | undefined;
     const isAuthCall = original?.url?.startsWith('/auth/');
     if (error.response?.status === 401 && original && !original._retried && !isAuthCall) {

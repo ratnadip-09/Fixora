@@ -62,7 +62,7 @@ export default function Register() {
       navigate(homeFor(user.role), { replace: true });
     } catch (err) {
       const fields = getFieldErrors(err);
-      const known = Object.keys(fields).filter((k) => k in schema.innerType().shape);
+      const known = Object.keys(fields).filter((k) => k in schema.shape);
       if (known.length) known.forEach((k) => setError(k as keyof Values, { message: fields[k] }));
       else setError('root', { message: getErrorMessage(err) });
     }
@@ -111,6 +111,7 @@ export default function Register() {
           error={errors.password?.message}
           {...register('password')}
         />
+        <p className="text-xs text-ink-muted">By creating an account you agree to our <Link to="/terms" className="font-semibold text-primary hover:underline">Terms</Link> and <Link to="/privacy" className="font-semibold text-primary hover:underline">Privacy Policy</Link>.</p>
         <Button type="submit" size="lg" className="w-full" loading={isSubmitting}>Create account</Button>
       </form>
     </AuthShell>

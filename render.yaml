@@ -1,0 +1,35 @@
+# Render Blueprint: backend API + managed PostgreSQL.
+# New → Blueprint → pick this repo. Fill the `sync: false` variables in the dashboard.
+databases:
+  - name: fixora-db
+    plan: free            # use a paid plan for production (free databases expire)
+    databaseName: fixora
+    user: fixora
+
+services:
+  - type: web
+    name: fixora-api
+    runtime: node
+    rootDir: backend
+    plan: free            # free instances sleep when idle; use a paid plan for production
+    buildCommand: npm ci --include=dev && npm run build
+    # Applies pending migrations, then the idempotent integrity constraints/indexes, then starts the API.
+    startCommand: npx prisma migrate deploy && npm run db:setup && npm start
+    healthCheckPath: /api/health/ready
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase: { name: fixora-db, property: connectionString }
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: CLIENT_URL
+        sync: false       # exact origin of the Vercel site, e.g. https://fixora.vercel.app (no trailing slash)
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false

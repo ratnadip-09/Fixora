@@ -1,50 +1,136 @@
 # Fixora V2 roadmap
 
-V2 extends the existing platform; nothing is rebuilt. Every database change is **additive** (new tables/columns, backfilled in SQL, applied with `prisma migrate deploy`, never `migrate reset`). Each phase ends with passing unit tests, real-PostgreSQL integration tests, and a commit.
+This replaces the earlier 0–8 roadmap. It follows the 0–18 phase numbering and is based on an audit of the actual code.
+Nothing is rebuilt and the stack does not change. Database changes must preserve existing data (never `prisma migrate reset` on real data).
 
-## Gap analysis (baseline = end of V1)
+**Type:** Build = does not exist yet · Improve = exists, has gaps · Verify = exists, check and close small gaps · Done = complete.
 
-| Area | Already working | Partial | Missing |
+## Working rules
+
+- One task at a time. Each ends with tests, a type check and a short report.
+- Commit related tasks together. Push only when the owner asks.
+- A task that is too large is split before it is started.
+
+## Do first: open fixes
+
+| ID | Fix | Priority | Status |
 |---|---|---|---|
-| A. Customer dashboard | booking counts, favorites, profile, notifications | history has upcoming/past only | spending analytics, recently viewed, reminders, address book UI |
-| B. Provider dashboard | earnings, accept/reject, services, reviews + replies, 12-month revenue | weekly-hours editor, no calendar | time off, performance stats |
-| C. Booking | 6 statuses, live updates, 3-layer overlap protection, history | one fixed cancellation cut-off | reference ID, rescheduling, tiered policy, request expiry |
-| D. Discovery | name/category/price/rating/city filters, sorting, geolocation radius | no availability filter | suggestions, recent searches |
-| E. Payments | none | | Razorpay, cash flow, transactions, refunds, invoices |
-| F. Reviews | complete (one per completed booking, aggregate, moderation, replies) | | report-a-review |
-| G. Admin | users, verification, categories, bookings (view), complaints, analytics | | revenue analytics, payment monitoring, refunds, CSV reports |
-| H. Notifications | bell, list, read/all, live push | list not paginated in UI | payment/reschedule/reminder types, scheduler |
-| I. AI | none | | search, recommendations, support assistant, description suggestions |
-| J. Security/performance | RBAC, validation, rate limits, CSRF guard, immediate suspension, audit gate | pagination, logging | (see Phase 0) |
-| UI/UX | responsive, skeletons, empty/error states, toasts, charts | | dark theme, motion, real featured providers |
+| F0 | Service updates overwrote price unit and duration | Critical | Done |
+| H1 | Cached data stays visible to the next user after sign-out | High | Next |
 
 ## Phases
 
-| # | Phase | Status |
-|---|---|---|
-| 0 | **Baseline**: real-PostgreSQL verification, structured logging, uniform pagination, upload hardening, address de-duplication | **done** |
-| 1 | Theme foundation: semantic tokens, light/dark/system | next |
-| 2 | Booking v2: reference IDs, rescheduling, tiered cancellation policy, request expiry, provider time-off, reminder scheduler | |
-| 3 | Payments: Razorpay (test mode), cash flow, transactions, refunds, PDF invoices | |
-| 4 | Dashboards v2: spending analytics, history filters, recently viewed, provider performance, availability calendar | |
-| 5 | Discovery v2: suggestions, recent searches, trigram ranking, availability filter, real featured providers | |
-| 6 | Admin v2: revenue analytics, payment monitoring, refund handling, CSV reports, booking actions | |
-| 7 | AI: smart search, recommendations, support assistant, description suggestions (deterministic first, LLM optional) | |
-| 8 | Finish: UI polish, end-to-end smoke test, README rewrite, screenshots script | |
+| Task | Work | Type | Audit items |
+|---|---|---|---|
+| **0.1–0.6** | Project audit and this roadmap | Done | |
+| 1.1 | Agree module boundaries and add lint/format tooling | Improve | |
+| 1.2 | Split `routes/index.ts` by feature; move database calls out of routes and controllers | Improve | |
+| 1.3 | Group frontend code by feature; split `endpoints.ts` | Improve | |
+| 1.4 | Shared query keys, pagination controls and helpers | Improve | pagination |
+| 1.5 | Restore `.env.example` files and check configuration | Improve | M10 |
+| 2.1 | Password reset and email verification (needs an email provider) | Build | |
+| 2.2 | Review roles and ownership checks on every route | Verify | |
+| 2.3 | Per-device sessions with refresh-token reuse detection | Improve | H2 |
+| 2.4 | Close validation gaps, including case-insensitive email protection | Verify | |
+| 2.5 | Review rate limits and security headers | Verify | |
+| 3.1 | Schema audit (completed by Task 0.4) | Done | |
+| 3.2 | Session and booking-history models; relationship checks | Improve | |
+| 3.3 | Missing foreign-key indexes and value checks, as migrations | Improve | M9 |
+| 3.4 | Measure and optimise slow queries | Improve | |
+| 3.5 | Move raw SQL into the migration flow safely | Improve | M9 |
+| 4.1 | Search suggestions and better matching | Improve | |
+| 4.2 | Availability-date filter and sorting | Improve | |
+| 4.3 | Respect service radius; remove the 500-candidate limit | Improve | M5, M7 |
+| 4.4 | Category recommendations; consistent deactivated categories | Improve | categories |
+| 4.5 | Richer provider profiles | Improve | |
+| 5.1 | Booking reference numbers and creation improvements | Improve | |
+| 5.2 | Provider time off | Improve | |
+| 5.3 | Verify double-booking protection on real PostgreSQL | Verify | |
+| 5.4 | Rescheduling and cancellation policy | Build | |
+| 5.5 | Status history and expiry notifications | Build | M4 |
+| 6.1 | Decide real-time needs, including multiple server instances | Verify | |
+| 6.2 | Live booking updates on every relevant screen | Improve | |
+| 6.3 | Correct notification links and reminders | Improve | M1 |
+| 6.4 | Booking-scoped customer/provider messages | Build | |
+| 6.5 | Reconnect after token expiry | Improve | M2 |
+| 7.1 | Payment design, including agreement on the final price | Build | M6 |
+| 7.2 | Payment gateway in test mode | Build | |
+| 7.3 | Server-side verification and signed webhooks | Build | |
+| 7.4 | Transaction history | Build | |
+| 7.5 | Refunds and invoices | Build | |
+| 8.1 | Verify only completed bookings can be reviewed | Verify | |
+| 8.2 | Rating calculation checks | Verify | |
+| 8.3 | Report-a-review and moderation | Improve | |
+| 8.4 | Suspicious-review detection | Improve | |
+| 8.5 | Provider performance statistics | Build | |
+| 9.1 | Admin dashboard structure | Improve | |
+| 9.2 | User management | Verify | |
+| 9.3 | Provider management with pagination | Improve | |
+| 9.4 | Booking actions and transaction monitoring | Improve | |
+| 9.5 | Reports and CSV export | Improve | |
+| 10.1 | Define platform metrics | Improve | |
+| 10.2 | Booking analytics using database aggregation | Improve | M8 |
+| 10.3 | Revenue analytics | Build | |
+| 10.4 | Provider performance analytics | Improve | M8 |
+| 10.5 | Charts and visual reports | Improve | |
+| 11.1 | Recommendation design (rules first) | Build | |
+| 11.2 | Personalised recommendations | Build | |
+| 11.3 | Search relevance ranking | Improve | |
+| 11.4 | Provider matching | Build | |
+| 11.5 | AI only where it solves a real problem | Build | |
+| 12.1 | Visual UI audit in a real browser | Improve | |
+| 12.2 | Dashboard design | Improve | |
+| 12.3 | Responsive layouts | Verify | |
+| 12.4 | Error boundary and loading/empty/error states | Improve | M3 |
+| 12.5 | Accessibility and usability | Verify | |
+| 13.1 | Endpoint audit (completed by Task 0.3) | Done | |
+| 13.2 | Consistent responses | Verify | |
+| 13.3 | Error handling gaps | Verify | |
+| 13.4 | OpenAPI documentation | Improve | outdated docs |
+| 13.5 | API performance | Improve | |
+| 14.1 | Upgrade test tooling and clear development advisories | Improve | dev advisories |
+| 14.2 | Backend service tests | Improve | |
+| 14.3 | API tests | Improve | |
+| 14.4 | Frontend component tests | Improve | |
+| 14.5 | Browser end-to-end tests | Build | |
+| 15.1 | Measure performance with realistic data | Build | |
+| 15.2 | Frontend rendering | Improve | |
+| 15.3 | Backend performance | Improve | |
+| 15.4 | Caching only where measurements justify it | Build | |
+| 15.5 | Scalability review | Build | |
+| 16.1 | Application Dockerfiles | Build | |
+| 16.2 | Development and production environments | Improve | |
+| 16.3 | CI checks, including lint | Verify | |
+| 16.4 | End-to-end tests in CI | Improve | |
+| 16.5 | Deployment with same-site sign-in cookies | Improve | H3 |
+| 17.1 | Structured logging | Verify | |
+| 17.2 | Error monitoring | Build | |
+| 17.3 | Health checks | Verify | |
+| 17.4 | System metrics | Build | |
+| 17.5 | Graceful shutdown, backups and recovery | Improve | |
+| 18.1 | Security review | Verify | |
+| 18.2 | Full functionality test | Verify | |
+| 18.3 | Database integrity review | Verify | |
+| 18.4 | Deployment review | Verify | |
+| 18.5 | Final technical documentation | Improve | outdated docs |
 
-## Defaults in force (change by asking)
+## Order and dependencies
 
-1. **Payments:** customer chooses online or cash when booking. Online payment opens after the provider accepts. Cash is marked collected by the provider at completion.
-2. **Cancellation policy** (admin-editable): >24 h → 100 % refund, 2–24 h → 50 %, <2 h → 0 %. Provider-initiated cancellations always refund in full.
-3. **Commission:** configurable platform percentage, default 0 %.
-4. **Invoices:** INR, optional configurable tax rate (default 0 %).
-5. **Reminders:** in-app only (no email provider configured).
-6. **AI:** Anthropic Claude behind a small interface; every feature works without a key.
-7. **Recently viewed/searched:** server-side for signed-in users, local storage for guests.
+- Fix H1 before starting Phase 1.
+- Task 3.2 (session model) is needed by Task 2.3: do it first.
+- Task 1.5 comes before Task 2.1, which adds email settings.
+- Phase 7 needs Task 5.5 (status history). Revenue analytics (10.3) needs Phase 7.
+- If the app is deployed for real users now, bring Task 16.5 forward.
 
----
+## Proposed defaults (from the earlier roadmap; confirm before the related task)
 
-## Phase 0 – what changed
+1. **Payments:** online or cash; online payment opens after the provider accepts. Razorpay in test mode.
+2. **Cancellation:** over 24 h = full refund, 2–24 h = 50%, under 2 h = none. Provider cancellations refund in full.
+3. **Commission:** configurable, default 0%. **Invoices:** INR, configurable tax rate, default 0%.
+4. **Reminders:** in-app only until an email provider is added.
+5. **AI:** optional, behind a small interface; every feature works without a key.
+
+## Earlier V2 baseline work (previous roadmap)
 
 **Verified on a real PostgreSQL 16** (see "How it was verified" below): the schema, the exclusion/CHECK constraints, the trigram indexes (SQL is idempotent: applied twice), 10 simultaneous bookings for one slot (exactly one wins), a raw overlapping insert (rejected by the database), cascade/restrict rules, and a full HTTP journey across ~50 routes. No defects were found in existing queries.
 

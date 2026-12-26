@@ -28,16 +28,23 @@ export const providerProfileSchema = z.object({
   portfolioImages: z.array(cloudinaryUrl).max(12).optional(),
 });
 
-export const serviceSchema = z.object({
+/** Service fields without defaults, shared by create and update. */
+const serviceFields = z.object({
   categoryId: z.string().uuid('Choose a category'),
   title: z.string().trim().min(3, 'Enter at least 3 characters').max(100),
   description: z.string().trim().min(10, 'Describe the service in at least 10 characters').max(1500),
   basePrice: z.coerce.number().positive('Enter a price above 0').max(1_000_000),
-  priceUnit: z.enum(['FIXED', 'HOURLY']).default('FIXED'),
-  durationMinutes: z.coerce.number().int().min(15).max(720).default(60),
+  priceUnit: z.enum(['FIXED', 'HOURLY']),
+  durationMinutes: z.coerce.number().int().min(15).max(720),
   isActive: z.boolean().optional(),
 });
-export const serviceUpdateSchema = serviceSchema.partial();
+/** Creating a service: omitted values get defaults. */
+export const serviceSchema = serviceFields.extend({
+  priceUnit: serviceFields.shape.priceUnit.default('FIXED'),
+  durationMinutes: serviceFields.shape.durationMinutes.default(60),
+});
+/** Updating a service: only the fields that were sent may change, so no defaults here. */
+export const serviceUpdateSchema = serviceFields.partial();
 
 export const searchSchema = z
   .object({

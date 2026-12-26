@@ -16,7 +16,8 @@ Nothing is rebuilt and the stack does not change. Database changes must preserve
 | ID | Fix | Priority | Status |
 |---|---|---|---|
 | F0 | Service updates overwrote price unit and duration | Critical | Done |
-| H1 | Cached data stays visible to the next user after sign-out | High | Next |
+| H1 | Cached data stays visible to the next user after sign-out | High | Done |
+| H4 | A tab is not updated when another tab signs in as a different user (from code, not tested) | Medium | Task 2.3 |
 
 ## Phases
 
@@ -116,7 +117,6 @@ Nothing is rebuilt and the stack does not change. Database changes must preserve
 
 ## Order and dependencies
 
-- Fix H1 before starting Phase 1.
 - Task 3.2 (session model) is needed by Task 2.3: do it first.
 - Task 1.5 comes before Task 2.1, which adds email settings.
 - Phase 7 needs Task 5.5 (status history). Revenue analytics (10.3) needs Phase 7.

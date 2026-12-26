@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api, refreshSession, setAccessToken } from '@/services/api';
 import type { User } from '@/types';
 
@@ -28,25 +29,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const apply = useCallback((u: User, token: string) => {
-    setAccessToken(token);
-    setUser(u);
-    return u;
-  }, []);
+  const queryClient = useQueryClient();
+  const userId = useRef<string | null>(null);
+
+  /**
+   * Every change of user goes through here. Cached API data belongs to whoever fetched it,
+   * so it is dropped before anyone else (or a signed-out visitor) can see it.
+   */
+  const changeUser = useCallback(
+    (next: User | null) => {
+      if (userId.current && userId.current !== next?.id) queryClient.clear();
+      userId.current = next?.id ?? null;
+      setUser(next);
+    },
+    [queryClient],
+  );
+
+  const apply = useCallback(
+    (u: User, token: string) => {
+      setAccessToken(token);
+      changeUser(u);
+      return u;
+    },
+    [changeUser],
+  );
 
   // Restore the session from the httpOnly refresh cookie on first load.
   useEffect(() => {
     refreshSession()
       .then((r) => apply(r.user, r.accessToken))
-      .catch(() => setUser(null))
+      .catch(() => changeUser(null))
       .finally(() => setLoading(false));
-  }, [apply]);
+  }, [apply, changeUser]);
 
   useEffect(() => {
-    const onExpired = () => setUser(null);
+    const onExpired = () => changeUser(null);
     window.addEventListener('fixora:session-expired', onExpired);
     return () => window.removeEventListener('fixora:session-expired', onExpired);
-  }, []);
+  }, [changeUser]);
 
   const value = useMemo<AuthContextValue>(
     () => ({
@@ -62,18 +82,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       refreshUser: async () => {
         const { data } = await api.get<{ user: User }>('/auth/me');
-        setUser(data.user);
+        changeUser(data.user);
       },
       logout: async () => {
         try {
           await api.post('/auth/logout');
         } finally {
           setAccessToken(null);
-          setUser(null);
+          changeUser(null);
         }
       },
     }),
-    [user, loading, apply],
+    [user, loading, apply, changeUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

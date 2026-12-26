@@ -35,5 +35,27 @@ React Query owns server state; React context owns only the session and toasts. F
 ## 11. Observability, pagination and upload trust (V2 Phase 0)
 Logs are structured JSON with a request id that is also returned to the client and embedded in error bodies, so support can find an exact request. List endpoints share one pagination helper and keep their original response keys (additive metadata) so no client breaks. Image URLs are only accepted from this app's own Cloudinary account and folder, and the upload signature pins formats, because trusting any `https` URL would let users store arbitrary remote content that other users' browsers then load.
 
+## 12. Module boundaries
+
+**Backend** (`backend/src`): `routes → middleware/validators → controllers → services → Prisma`.
+
+| Layer | May not import |
+|---|---|
+| `services`, `repositories` | controllers, routes, middleware |
+| `utils` | controllers, routes, middleware, services, repositories |
+| `controllers`, `routes` | Prisma client, repositories (warning until Task 1.2) |
+
+Services may use Prisma directly. Add a repository only when several services share the same queries. This supersedes the stricter wording in decision 1.
+
+**Frontend** (`frontend/src`):
+
+| Layer | May not import |
+|---|---|
+| `services`, `utils`, `types` | pages, components, contexts, layouts, hooks |
+| `components` | pages, layouts |
+| `components/ui` | services, contexts (warning until Task 1.3) |
+
+`npm run lint` enforces these rules in both apps and in CI. `npm run format` applies Prettier; existing files have not been reformatted yet.
+
 ## Not implemented (by design or scope)
 Online payments (earnings derive from completed bookings, so there is no `Payment` table), email verification and password reset (need an email provider), map tiles, multi-instance Socket.IO adapter, PostGIS.

@@ -56,7 +56,12 @@ export const analyticsService = {
     const keys = monthKeys(MONTHS, now);
     const reg = Object.fromEntries(keys.map((k) => [k, { month: k, customers: 0, providers: 0 }]));
     const bk = Object.fromEntries(keys.map((k) => [k, { month: k, bookings: 0, completed: 0 }]));
-    users.forEach((u) => { const m = reg[monthOf(u.createdAt)]; if (m) u.role === 'PROVIDER' ? m.providers++ : m.customers++; });
+    users.forEach((u) => {
+      const m = reg[monthOf(u.createdAt)];
+      if (!m) return;
+      if (u.role === 'PROVIDER') m.providers++;
+      else m.customers++;
+    });
     bookings.forEach((b) => { const m = bk[monthOf(b.createdAt)]; if (m) { m.bookings++; if (b.status === 'COMPLETED') m.completed++; } });
 
     const activity = [

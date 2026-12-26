@@ -16,7 +16,7 @@ Express API (Render)  routes → validators (Zod) → controllers → services �
 PostgreSQL
 ```
 
-- **Layering:** controllers handle HTTP only; services hold business rules; repositories are the only place that talks to Prisma for a given aggregate.
+- **Layering:** controllers handle HTTP only; services hold business rules and query Prisma; a repository is added only when queries are shared (see [module boundaries](docs/ARCHITECTURE.md)).
 - **Auth:** short-lived access token kept in JS memory (never `localStorage`), long-lived refresh token in an httpOnly cookie. Refresh tokens are rotated on use and revoked server-side through `User.tokenVersion` (logout bumps it).
 - **RBAC:** `authenticate` + `authorize('ADMIN')` middleware; frontend `ProtectedRoute roles=[…]` is UX only, the backend is authoritative.
 - **Errors:** one `errorHandler` converts Zod, `ApiError` and Prisma errors to `{ error: { code, message, details? } }`.

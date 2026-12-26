@@ -24,7 +24,7 @@ Nothing is rebuilt and the stack does not change. Database changes must preserve
 | Task | Work | Type | Audit items |
 |---|---|---|---|
 | **0.1–0.6** | Project audit and this roadmap | Done | |
-| 1.1 | Agree module boundaries and add lint/format tooling | Improve | |
+| 1.1 | Agree module boundaries and add lint/format tooling | Done | |
 | 1.2 | Split `routes/index.ts` by feature; move database calls out of routes and controllers | Improve | |
 | 1.3 | Group frontend code by feature; split `endpoints.ts` | Improve | |
 | 1.4 | Shared query keys, pagination controls and helpers | Improve | pagination |

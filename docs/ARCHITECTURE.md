@@ -57,7 +57,7 @@ Services may use Prisma directly. Add a repository only when several services sh
 | `components` | pages, layouts |
 | `components/ui` | services, contexts |
 
-Feature components are grouped in `components/<feature>/` (`account`, `booking`, `reviews`, `services`, `support`, `uploads`), beside `layout` and the presentational `ui` kit. API calls are split by feature in `services/endpoints/`; import them from `@/services/endpoints`.
+Feature components are grouped in `components/<feature>/` (`account`, `booking`, `reviews`, `services`, `support`, `uploads`), beside `layout` and the presentational `ui` kit. API calls are split by feature in `services/endpoints/`; import them from `@/services/endpoints`. React Query cache keys come from `services/queryKeys.ts`.
 
 `npm run lint` enforces these rules in both apps and in CI. `npm run format` applies Prettier; existing files have not been reformatted yet.
 

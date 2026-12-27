@@ -4,6 +4,7 @@ import { io } from 'socket.io-client';
 import { useToast } from '@/contexts/ToastContext';
 import { getAccessToken } from '@/services/api';
 import type { AppNotification } from '@/types';
+import { queryKeys } from '@/services/queryKeys';
 
 const SOCKET_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:5000/api').replace(/\/api\/?$/, '');
 
@@ -23,8 +24,8 @@ export function useRealtime(enabled: boolean) {
     });
     socket.on('notification', (n: AppNotification) => {
       notify('success', n.title);
-      qc.invalidateQueries({ queryKey: ['notifications'] });
-      qc.invalidateQueries({ queryKey: ['bookings'] }); // a status change may have happened
+      qc.invalidateQueries({ queryKey: queryKeys.notifications });
+      qc.invalidateQueries({ queryKey: queryKeys.bookings.all }); // a status change may have happened
     });
     return () => {
       socket.disconnect();

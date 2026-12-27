@@ -10,19 +10,20 @@ import { formatDuration, formatPrice } from '@/utils/format';
 import { buttonStyles } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { queryKeys } from '@/services/queryKeys';
 
 export default function ProviderDetail() {
   const { id = '' } = useParams();
-  const { data: p, isLoading, error, refetch } = useQuery({ queryKey: ['provider', id], queryFn: () => fetchProvider(id), retry: false });
+  const { data: p, isLoading, error, refetch } = useQuery({ queryKey: queryKeys.provider(id), queryFn: () => fetchProvider(id), retry: false });
   const { user } = useAuth();
   const { notify } = useToast();
   const qc = useQueryClient();
   const isCustomer = user?.role === 'CUSTOMER';
-  const favs = useQuery({ queryKey: ['favorites'], queryFn: fetchFavorites, enabled: isCustomer });
+  const favs = useQuery({ queryKey: queryKeys.favorites, queryFn: fetchFavorites, enabled: isCustomer });
   const isFav = !!favs.data?.some((f) => f.id === id);
   const toggleFav = useMutation({
     mutationFn: () => (isFav ? removeFavorite(id) : addFavorite(id)),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['favorites'] }); notify('success', isFav ? 'Removed from favorites.' : 'Saved to favorites.'); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: queryKeys.favorites }); notify('success', isFav ? 'Removed from favorites.' : 'Saved to favorites.'); },
     onError: () => notify('error', 'Couldn’t update favorites. Please try again.'),
   });
 

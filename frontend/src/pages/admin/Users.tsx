@@ -12,6 +12,7 @@ import { Select } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
 import { PageHeading } from '@/components/ui/PageHeading';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { queryKeys } from '@/services/queryKeys';
 
 export default function Users() {
   const qc = useQueryClient();
@@ -21,11 +22,11 @@ export default function Users() {
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
   const params = { q: q || undefined, role: role || undefined, status: status || undefined, page };
-  const { data, isLoading, error, refetch } = useQuery({ queryKey: ['admin-users', params], queryFn: () => fetchAdminUsers(params), placeholderData: (p) => p });
+  const { data, isLoading, error, refetch } = useQuery({ queryKey: queryKeys.admin.users.list(params), queryFn: () => fetchAdminUsers(params), placeholderData: (p) => p });
 
   const toggle = useMutation({
     mutationFn: (u: AdminUser) => setUserStatus(u.id, u.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE'),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin-users'] }); notify('success', 'Account updated.'); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: queryKeys.admin.users.all }); notify('success', 'Account updated.'); },
     onError: (e) => notify('error', getErrorMessage(e)),
   });
   const reset = <T,>(set: (v: T) => void) => (v: T) => { set(v); setPage(1); };

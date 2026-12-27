@@ -10,12 +10,13 @@ import { Button, buttonStyles } from '@/components/ui/Button';
 import { EmptyState, ErrorState } from '@/components/ui/EmptyState';
 import { PageHeading } from '@/components/ui/PageHeading';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { queryKeys } from '@/services/queryKeys';
 
 export default function MyServices() {
   const qc = useQueryClient();
   const { notify } = useToast();
-  const { data, isLoading, error, refetch } = useQuery({ queryKey: ['my-services'], queryFn: fetchMyServices });
-  const done = () => qc.invalidateQueries({ queryKey: ['my-services'] });
+  const { data, isLoading, error, refetch } = useQuery({ queryKey: queryKeys.myServices.all, queryFn: fetchMyServices });
+  const done = () => qc.invalidateQueries({ queryKey: queryKeys.myServices.all });
   const toggle = useMutation({
     mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) => updateService(id, { isActive }),
     onSuccess: (_, v) => { done(); notify('success', v.isActive ? 'Service is now visible.' : 'Service hidden from customers.'); },

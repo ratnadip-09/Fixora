@@ -37,5 +37,16 @@ export default tseslint.config(
     files: ['src/components/ui/**'],
     rules: { 'no-restricted-imports': forbid('error', 'pages|layouts|services|contexts', 'components/ui should be presentation only.') },
   },
+  // Cache keys are defined once, so queries and invalidations can't drift apart.
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/**/*.test.{ts,tsx}', 'src/services/queryKeys.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        { selector: "Property[key.name='queryKey'] > ArrayExpression", message: 'Use queryKeys from @/services/queryKeys.' },
+      ],
+    },
+  },
   prettier,
 );

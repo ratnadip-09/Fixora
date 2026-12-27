@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState, ErrorState } from '@/components/ui/EmptyState';
 import { PageHeading } from '@/components/ui/PageHeading';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { queryKeys } from '@/services/queryKeys';
 
 const ago = (iso: string) => {
   const m = Math.round((Date.now() - new Date(iso).getTime()) / 60_000);
@@ -23,8 +24,8 @@ export default function Notifications() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const { data, isLoading, error, refetch } = useQuery({ queryKey: ['notifications'], queryFn: fetchNotifications, refetchInterval: 30_000 });
-  const refresh = () => qc.invalidateQueries({ queryKey: ['notifications'] });
+  const { data, isLoading, error, refetch } = useQuery({ queryKey: queryKeys.notifications, queryFn: fetchNotifications, refetchInterval: 30_000 });
+  const refresh = () => qc.invalidateQueries({ queryKey: queryKeys.notifications });
   const readOne = useMutation({ mutationFn: markNotificationRead, onSuccess: refresh });
   const readAll = useMutation({ mutationFn: markAllNotificationsRead, onSuccess: refresh });
 

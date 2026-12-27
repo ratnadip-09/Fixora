@@ -9,12 +9,13 @@ import { ErrorState } from '@/components/ui/EmptyState';
 import { Select } from '@/components/ui/Field';
 import { PageHeading } from '@/components/ui/PageHeading';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { queryKeys } from '@/services/queryKeys';
 
 export default function AdminBookings() {
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
   const params = { status: status || undefined, page };
-  const { data, isLoading, error, refetch } = useQuery({ queryKey: ['admin-bookings', params], queryFn: () => fetchAdminBookings(params), placeholderData: (p) => p });
+  const { data, isLoading, error, refetch } = useQuery({ queryKey: queryKeys.admin.bookings(params), queryFn: () => fetchAdminBookings(params), placeholderData: (p) => p });
   return (
     <>
       <PageHeading title="Bookings" subtitle="Monitor every booking on the platform. Street addresses are not shown here." />

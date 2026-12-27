@@ -12,6 +12,7 @@ import { ErrorState } from '@/components/ui/EmptyState';
 import { Select, Textarea } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
 import { PageHeading } from '@/components/ui/PageHeading';
+import { queryKeys } from '@/services/queryKeys';
 
 const num = (msg: string) => ({ error: msg }); // zod 4: one `error` option replaces invalid_type_error/required_error
 const schema = z.object({
@@ -30,8 +31,8 @@ export default function ServiceForm() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { notify } = useToast();
-  const categories = useQuery({ queryKey: ['categories'], queryFn: fetchCategories });
-  const existing = useQuery({ queryKey: ['my-service', id], queryFn: () => fetchMyService(id!), enabled: editing });
+  const categories = useQuery({ queryKey: queryKeys.categories, queryFn: fetchCategories });
+  const existing = useQuery({ queryKey: queryKeys.myServices.one(id), queryFn: () => fetchMyService(id!), enabled: editing });
 
   const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting } } = useForm<Values>({
     resolver: zodResolver(schema),
@@ -43,7 +44,7 @@ export default function ServiceForm() {
     try {
       if (editing) await updateService(id!, v);
       else await createService(v);
-      await qc.invalidateQueries({ queryKey: ['my-services'] });
+      await qc.invalidateQueries({ queryKey: queryKeys.myServices.all });
       notify('success', editing ? 'Service updated.' : 'Service added.');
       navigate('/provider/services');
     } catch (e) {

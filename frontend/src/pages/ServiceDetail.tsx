@@ -9,11 +9,12 @@ import { ErrorState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { buttonStyles } from '@/components/ui/Button';
 import { useAuth } from '@/contexts/AuthContext';
+import { queryKeys } from '@/services/queryKeys';
 
 export default function ServiceDetail() {
   const { id = '' } = useParams();
   const { user } = useAuth();
-  const { data: s, isLoading, error, refetch } = useQuery({ queryKey: ['service', id], queryFn: () => fetchService(id), retry: false });
+  const { data: s, isLoading, error, refetch } = useQuery({ queryKey: queryKeys.service(id), queryFn: () => fetchService(id), retry: false });
 
   if (isLoading) return <div className="container-page space-y-4 py-12"><Skeleton className="h-10 w-2/3" /><Skeleton className="h-48" /></div>;
   if (error || !s)

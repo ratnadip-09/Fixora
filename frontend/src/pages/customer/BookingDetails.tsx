@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/EmptyState';
 import { Textarea } from '@/components/ui/Field';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { queryKeys } from '@/services/queryKeys';
 
 const steps = ['PENDING', 'ACCEPTED', 'IN_PROGRESS', 'COMPLETED'] as const;
 const stepLabel = { PENDING: 'Requested', ACCEPTED: 'Accepted', IN_PROGRESS: 'In progress', COMPLETED: 'Completed' };
@@ -24,11 +25,11 @@ export default function BookingDetails() {
   const { notify } = useToast();
   const [cancelling, setCancelling] = useState(false);
   const [reason, setReason] = useState('');
-  const { data: b, isLoading, error, refetch } = useQuery({ queryKey: ['bookings', 'one', id], queryFn: () => fetchBooking(id), retry: false });
+  const { data: b, isLoading, error, refetch } = useQuery({ queryKey: queryKeys.bookings.one(id), queryFn: () => fetchBooking(id), retry: false });
 
   const cancel = useMutation({
     mutationFn: () => bookingAction(id, { action: 'cancel', reason: reason || undefined }),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['bookings'] }); setCancelling(false); notify('success', 'Booking cancelled.'); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: queryKeys.bookings.all }); setCancelling(false); notify('success', 'Booking cancelled.'); },
     onError: (e) => notify('error', getErrorMessage(e)),
   });
 

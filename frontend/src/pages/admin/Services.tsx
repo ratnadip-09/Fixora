@@ -12,6 +12,7 @@ import { Select } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
 import { PageHeading } from '@/components/ui/PageHeading';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { queryKeys } from '@/services/queryKeys';
 
 export default function AdminServices() {
   const qc = useQueryClient();
@@ -20,10 +21,10 @@ export default function AdminServices() {
   const [active, setActive] = useState('');
   const [page, setPage] = useState(1);
   const params = { q: q || undefined, active: active || undefined, page };
-  const { data, isLoading, error, refetch } = useQuery({ queryKey: ['admin-services', params], queryFn: () => fetchAdminServices(params), placeholderData: (p) => p });
+  const { data, isLoading, error, refetch } = useQuery({ queryKey: queryKeys.admin.services.list(params), queryFn: () => fetchAdminServices(params), placeholderData: (p) => p });
   const toggle = useMutation({
     mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) => setServiceActive(id, isActive),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin-services'] }); notify('success', 'Service updated.'); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: queryKeys.admin.services.all }); notify('success', 'Service updated.'); },
     onError: (e) => notify('error', getErrorMessage(e)),
   });
   return (

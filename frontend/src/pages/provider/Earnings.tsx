@@ -6,11 +6,12 @@ import { formatPrice } from '@/utils/format';
 import { ErrorState } from '@/components/ui/EmptyState';
 import { PageHeading } from '@/components/ui/PageHeading';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { queryKeys } from '@/services/queryKeys';
 
 const label = (m: string) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString(undefined, { month: 'short', timeZone: 'UTC' });
 
 export default function Earnings() {
-  const { data, isLoading, error, refetch } = useQuery({ queryKey: ['provider-analytics'], queryFn: fetchProviderAnalytics });
+  const { data, isLoading, error, refetch } = useQuery({ queryKey: queryKeys.providerAnalytics, queryFn: fetchProviderAnalytics });
   if (error) return <ErrorState message={getErrorMessage(error)} onRetry={() => refetch()} />;
   const months = data?.months.map((m) => ({ ...m, name: label(m.month) }));
   const empty = data && data.last12Earnings === 0 && data.months.every((m) => m.bookings === 0);

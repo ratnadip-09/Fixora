@@ -11,12 +11,13 @@ import { buttonStyles } from '@/components/ui/Button';
 import { EmptyState, ErrorState } from '@/components/ui/EmptyState';
 import { PageHeading } from '@/components/ui/PageHeading';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { queryKeys } from '@/services/queryKeys';
 
 const tabs = [{ v: 'upcoming', l: 'Upcoming' }, { v: 'past', l: 'History' }, { v: 'all', l: 'All' }] as const;
 
 export default function MyBookings() {
   const [scope, setScope] = useState<'upcoming' | 'past' | 'all'>('upcoming');
-  const { data, isLoading, error, refetch } = useQuery({ queryKey: ['bookings', 'list', scope], queryFn: () => fetchBookings('customer', { scope }) });
+  const { data, isLoading, error, refetch } = useQuery({ queryKey: queryKeys.bookings.list(scope), queryFn: () => fetchBookings('customer', { scope }) });
 
   return (
     <>

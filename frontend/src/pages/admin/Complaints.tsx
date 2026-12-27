@@ -12,6 +12,7 @@ import { Select, Textarea } from '@/components/ui/Field';
 import { Pager } from '@/components/ui/DataTable';
 import { PageHeading } from '@/components/ui/PageHeading';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { queryKeys } from '@/services/queryKeys';
 
 const tone = { OPEN: 'warning', IN_REVIEW: 'primary', RESOLVED: 'success', DISMISSED: 'neutral' } as const;
 
@@ -22,7 +23,7 @@ function Item({ c }: { c: AdminComplaint }) {
   const [response, setResponse] = useState(c.adminResponse ?? '');
   const save = useMutation({
     mutationFn: () => updateComplaint(c.id, { status, adminResponse: response || undefined }),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin-complaints'] }); notify('success', 'Complaint updated. The reporter has been notified.'); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: queryKeys.admin.complaints.all }); notify('success', 'Complaint updated. The reporter has been notified.'); },
     onError: (e) => notify('error', getErrorMessage(e)),
   });
   return (
@@ -47,7 +48,7 @@ export default function Complaints() {
   const [status, setStatus] = useState('OPEN');
   const [page, setPage] = useState(1);
   const params = { status: status || undefined, page };
-  const { data, isLoading, error, refetch } = useQuery({ queryKey: ['admin-complaints', params], queryFn: () => fetchAdminComplaints(params), placeholderData: (p) => p });
+  const { data, isLoading, error, refetch } = useQuery({ queryKey: queryKeys.admin.complaints.list(params), queryFn: () => fetchAdminComplaints(params), placeholderData: (p) => p });
   return (
     <>
       <PageHeading title="Complaints" subtitle="Reports from customers and providers." />

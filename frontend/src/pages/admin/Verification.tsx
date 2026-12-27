@@ -11,6 +11,7 @@ import { EmptyState, ErrorState } from '@/components/ui/EmptyState';
 import { PageHeading } from '@/components/ui/PageHeading';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { cn } from '@/utils/cn';
+import { queryKeys } from '@/services/queryKeys';
 
 const tabs: { value: VerificationStatus; label: string }[] = [
   { value: 'PENDING', label: 'Pending' }, { value: 'VERIFIED', label: 'Verified' }, { value: 'REJECTED', label: 'Rejected' },
@@ -22,13 +23,13 @@ export default function Verification() {
   const { notify } = useToast();
   const [tab, setTab] = useState<VerificationStatus>('PENDING');
   const [notes, setNotes] = useState<Record<string, string>>({});
-  const { data, isLoading, error, refetch } = useQuery({ queryKey: ['admin-providers', tab], queryFn: () => fetchAdminProviders(tab) });
+  const { data, isLoading, error, refetch } = useQuery({ queryKey: queryKeys.admin.providers.list(tab), queryFn: () => fetchAdminProviders(tab) });
 
   const decide = useMutation({
     mutationFn: ({ id, status }: { id: string; status: VerificationStatus }) => setVerification(id, status, notes[id]),
     onSuccess: (_, v) => {
-      qc.invalidateQueries({ queryKey: ['admin-providers'] });
-      qc.invalidateQueries({ queryKey: ['admin-stats'] });
+      qc.invalidateQueries({ queryKey: queryKeys.admin.providers.all });
+      qc.invalidateQueries({ queryKey: queryKeys.admin.stats });
       notify('success', v.status === 'VERIFIED' ? 'Provider verified.' : v.status === 'REJECTED' ? 'Provider rejected.' : 'Moved back to pending.');
     },
     onError: (e) => notify('error', getErrorMessage(e)),

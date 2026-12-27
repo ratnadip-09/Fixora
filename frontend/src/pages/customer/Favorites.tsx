@@ -9,14 +9,15 @@ import { Button, buttonStyles } from '@/components/ui/Button';
 import { EmptyState, ErrorState } from '@/components/ui/EmptyState';
 import { PageHeading } from '@/components/ui/PageHeading';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { queryKeys } from '@/services/queryKeys';
 
 export default function Favorites() {
   const qc = useQueryClient();
   const { notify } = useToast();
-  const { data, isLoading, error, refetch } = useQuery({ queryKey: ['favorites'], queryFn: fetchFavorites });
+  const { data, isLoading, error, refetch } = useQuery({ queryKey: queryKeys.favorites, queryFn: fetchFavorites });
   const remove = useMutation({
     mutationFn: removeFavorite,
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['favorites'] }); notify('success', 'Removed from favorites.'); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: queryKeys.favorites }); notify('success', 'Removed from favorites.'); },
     onError: (e) => notify('error', getErrorMessage(e)),
   });
   return (

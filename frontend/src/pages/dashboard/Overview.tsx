@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/Badge';
 import { buttonStyles } from '@/components/ui/Button';
 import { EmptyState, ErrorState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { queryKeys } from '@/services/queryKeys';
 
 const Heading = PageHeading;
 
@@ -31,8 +32,8 @@ function Stats({ items, loading }: { items: { label: string; value: string | num
 
 export function CustomerOverview() {
   const { user } = useAuth();
-  const summary = useQuery({ queryKey: ['bookings', 'summary'], queryFn: fetchCustomerSummary });
-  const recent = useQuery({ queryKey: ['bookings', 'recent'], queryFn: () => fetchBookings('customer', { scope: 'all', limit: 5 }) });
+  const summary = useQuery({ queryKey: queryKeys.bookings.summary, queryFn: fetchCustomerSummary });
+  const recent = useQuery({ queryKey: queryKeys.bookings.recent, queryFn: () => fetchBookings('customer', { scope: 'all', limit: 5 }) });
   const s = summary.data;
   return (
     <>
@@ -66,7 +67,7 @@ export function CustomerOverview() {
 export function ProviderOverview() {
   const { user } = useAuth();
   const profile = user?.providerProfile;
-  const summary = useQuery({ queryKey: ['bookings', 'provider-summary'], queryFn: fetchProviderSummary, refetchInterval: 60_000 });
+  const summary = useQuery({ queryKey: queryKeys.bookings.providerSummary, queryFn: fetchProviderSummary, refetchInterval: 60_000 });
   const s = summary.data;
   const status = profile?.verificationStatus ?? 'PENDING';
   const copy = {
@@ -103,7 +104,7 @@ export function ProviderOverview() {
 }
 
 export function AdminOverview() {
-  const { data, isLoading, error, refetch } = useQuery({ queryKey: ['admin-stats'], queryFn: fetchAdminStats });
+  const { data, isLoading, error, refetch } = useQuery({ queryKey: queryKeys.admin.stats, queryFn: fetchAdminStats });
   const cards = data && [
     { label: 'Customers', value: data.customers },
     { label: 'Providers', value: data.providers },

@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/EmptyState';
 import { PageHeading } from '@/components/ui/PageHeading';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { queryKeys } from '@/services/queryKeys';
 
 type Range = { startTime: string; endTime: string };
 const DAYS = [{ d: 1, n: 'Monday' }, { d: 2, n: 'Tuesday' }, { d: 3, n: 'Wednesday' }, { d: 4, n: 'Thursday' }, { d: 5, n: 'Friday' }, { d: 6, n: 'Saturday' }, { d: 0, n: 'Sunday' }];
@@ -31,7 +32,7 @@ function validate(days: Record<number, Range[]>): string | null {
 export default function Availability() {
   const qc = useQueryClient();
   const { notify } = useToast();
-  const { data, isLoading, error } = useQuery({ queryKey: ['availability'], queryFn: fetchAvailability });
+  const { data, isLoading, error } = useQuery({ queryKey: queryKeys.availability, queryFn: fetchAvailability });
   const [days, setDays] = useState(empty);
   const [saving, setSaving] = useState(false);
 
@@ -51,7 +52,7 @@ export default function Availability() {
     setSaving(true);
     try {
       await saveAvailability(windows);
-      await qc.invalidateQueries({ queryKey: ['availability'] });
+      await qc.invalidateQueries({ queryKey: queryKeys.availability });
       notify('success', 'Availability saved. Customers can book these times.');
     } catch (e) {
       notify('error', getErrorMessage(e));

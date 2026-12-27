@@ -5,9 +5,10 @@ import { Badge } from '@/components/ui/Badge';
 import { ErrorState } from '@/components/ui/EmptyState';
 import { PageHeading } from '@/components/ui/PageHeading';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { queryKeys } from '@/services/queryKeys';
 
 export default function Settings() {
-  const { data, isLoading, error, refetch } = useQuery({ queryKey: ['admin-settings'], queryFn: fetchPlatformSettings });
+  const { data, isLoading, error, refetch } = useQuery({ queryKey: queryKeys.admin.settings, queryFn: fetchPlatformSettings });
   if (error) return <ErrorState message={getErrorMessage(error)} onRetry={() => refetch()} />;
   const rows = data && [
     ['Minimum notice before a booking', `${data.bookingMinNoticeHours} hours`, 'BOOKING_MIN_NOTICE_HOURS'],

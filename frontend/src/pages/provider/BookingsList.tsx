@@ -8,9 +8,10 @@ import { ProviderBookingCard } from '@/components/booking/ProviderBookingCard';
 import { EmptyState, ErrorState } from '@/components/ui/EmptyState';
 import { PageHeading } from '@/components/ui/PageHeading';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { queryKeys } from '@/services/queryKeys';
 
 function useList(params: Parameters<typeof fetchBookings>[1]) {
-  return useQuery({ queryKey: ['bookings', 'provider', params], queryFn: () => fetchBookings('provider', params), refetchInterval: 30_000 });
+  return useQuery({ queryKey: queryKeys.bookings.provider(params), queryFn: () => fetchBookings('provider', params), refetchInterval: 30_000 });
 }
 
 function Body({ q, empty }: { q: ReturnType<typeof useList>; empty: React.ReactNode }) {

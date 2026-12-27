@@ -8,6 +8,7 @@ import { fetchCategories } from '@/services/endpoints';
 import { buttonStyles } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { cn } from '@/utils/cn';
+import { queryKeys } from '@/services/queryKeys';
 
 // The same lifecycle the backend enforces with its BookingStatus enum.
 const track = [
@@ -35,7 +36,7 @@ const reasons = [
 export default function Landing() {
   const navigate = useNavigate();
   const [term, setTerm] = useState('');
-  const { data: categories, isLoading } = useQuery({ queryKey: ['categories'], queryFn: fetchCategories });
+  const { data: categories, isLoading } = useQuery({ queryKey: queryKeys.categories, queryFn: fetchCategories });
 
   const onSearch = (e: FormEvent) => {
     e.preventDefault();

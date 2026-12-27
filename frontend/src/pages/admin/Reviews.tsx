@@ -11,6 +11,7 @@ import { ErrorState } from '@/components/ui/EmptyState';
 import { Select } from '@/components/ui/Field';
 import { PageHeading } from '@/components/ui/PageHeading';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { queryKeys } from '@/services/queryKeys';
 
 export default function AdminReviews() {
   const qc = useQueryClient();
@@ -18,10 +19,10 @@ export default function AdminReviews() {
   const [hidden, setHidden] = useState('');
   const [page, setPage] = useState(1);
   const params = { hidden: hidden || undefined, page };
-  const { data, isLoading, error, refetch } = useQuery({ queryKey: ['admin-reviews', params], queryFn: () => fetchAdminReviews(params), placeholderData: (p) => p });
+  const { data, isLoading, error, refetch } = useQuery({ queryKey: queryKeys.admin.reviews.list(params), queryFn: () => fetchAdminReviews(params), placeholderData: (p) => p });
   const toggle = useMutation({
     mutationFn: ({ id, isHidden }: { id: string; isHidden: boolean }) => setReviewHidden(id, isHidden),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin-reviews'] }); notify('success', 'Review updated and the provider’s rating recalculated.'); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: queryKeys.admin.reviews.all }); notify('success', 'Review updated and the provider’s rating recalculated.'); },
     onError: (e) => notify('error', getErrorMessage(e)),
   });
   return (

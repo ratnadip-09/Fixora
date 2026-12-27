@@ -5,6 +5,7 @@ import { fetchAdminAnalytics } from '@/services/endpoints';
 import { ErrorState } from '@/components/ui/EmptyState';
 import { PageHeading } from '@/components/ui/PageHeading';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { queryKeys } from '@/services/queryKeys';
 
 const COLORS: Record<string, string> = { PENDING: '#F59E0B', ACCEPTED: '#4F46E5', IN_PROGRESS: '#06B6D4', COMPLETED: '#10B981', REJECTED: '#EF4444', CANCELLED: '#94A3B8' };
 const label = (m: string) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString(undefined, { month: 'short', timeZone: 'UTC' });
@@ -14,7 +15,7 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 }
 
 export default function Analytics() {
-  const { data, isLoading, error, refetch } = useQuery({ queryKey: ['admin-analytics'], queryFn: fetchAdminAnalytics });
+  const { data, isLoading, error, refetch } = useQuery({ queryKey: queryKeys.admin.analytics, queryFn: fetchAdminAnalytics });
   if (error) return <ErrorState message={getErrorMessage(error)} onRetry={() => refetch()} />;
   return (
     <>

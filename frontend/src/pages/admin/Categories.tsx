@@ -11,6 +11,7 @@ import { EmptyState, ErrorState } from '@/components/ui/EmptyState';
 import { Input } from '@/components/ui/Input';
 import { PageHeading } from '@/components/ui/PageHeading';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { queryKeys } from '@/services/queryKeys';
 
 function CategoryForm({ initial, submitLabel, onSubmit, onCancel }: {
   initial?: AdminCategory; submitLabel: string; onSubmit: (v: { name: string; description: string }) => Promise<unknown>; onCancel?: () => void;
@@ -36,8 +37,8 @@ export default function Categories() {
   const qc = useQueryClient();
   const { notify } = useToast();
   const [editing, setEditing] = useState<string | null>(null);
-  const { data, isLoading, error, refetch } = useQuery({ queryKey: ['admin-categories'], queryFn: fetchAdminCategories });
-  const refresh = () => Promise.all([qc.invalidateQueries({ queryKey: ['admin-categories'] }), qc.invalidateQueries({ queryKey: ['categories'] })]);
+  const { data, isLoading, error, refetch } = useQuery({ queryKey: queryKeys.admin.categories, queryFn: fetchAdminCategories });
+  const refresh = () => Promise.all([qc.invalidateQueries({ queryKey: queryKeys.admin.categories }), qc.invalidateQueries({ queryKey: queryKeys.categories })]);
 
   const create = useMutation({ mutationFn: createCategory, onSuccess: () => { refresh(); notify('success', 'Category added.'); }, onError: (e) => notify('error', getErrorMessage(e)) });
   const update = useMutation({

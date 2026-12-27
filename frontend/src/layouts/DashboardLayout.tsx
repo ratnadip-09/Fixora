@@ -12,6 +12,7 @@ import { Sidebar } from '@/components/layout/Sidebar';
 import { Logo } from '@/components/ui/Logo';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { queryKeys } from '@/services/queryKeys';
 
 const roleLabel = { CUSTOMER: 'Customer', PROVIDER: 'Provider', ADMIN: 'Admin' } as const;
 
@@ -21,7 +22,7 @@ export function DashboardLayout() {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const hasBell = user?.role === 'CUSTOMER' || user?.role === 'PROVIDER';
-  const notifications = useQuery({ queryKey: ['notifications'], queryFn: fetchNotifications, enabled: hasBell, refetchInterval: 60_000 });
+  const notifications = useQuery({ queryKey: queryKeys.notifications, queryFn: fetchNotifications, enabled: hasBell, refetchInterval: 60_000 });
   useRealtime(hasBell && !!user);
   const unread = notifications.data?.unread ?? 0;
   if (!user) return null;

@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/Input';
 import { PageHeading } from '@/components/ui/PageHeading';
 import { ChangePasswordForm } from '@/components/account/ChangePasswordForm';
 import { AccountForm } from '../customer/AccountForm';
+import { queryKeys } from '@/services/queryKeys';
 
 const validZone = (tz: string) => { try { new Intl.DateTimeFormat(undefined, { timeZone: tz }); return true; } catch { return false; } };
 const zones: string[] = (Intl as unknown as { supportedValuesOf?: (k: string) => string[] }).supportedValuesOf?.('timeZone') ?? [];
@@ -43,7 +44,7 @@ export default function ProfileSettings() {
   const { user } = useAuth();
   const qc = useQueryClient();
   const { notify } = useToast();
-  const { data, error } = useQuery({ queryKey: ['my-profile'], queryFn: fetchMyProfile });
+  const { data, error } = useQuery({ queryKey: queryKeys.myProfile, queryFn: fetchMyProfile });
   const [portfolio, setPortfolio] = useState<string[]>([]);
   const { register, handleSubmit, reset, setValue, setError, formState: { errors, isSubmitting } } = useForm<Values>({ resolver: zodResolver(schema) });
 
@@ -71,7 +72,7 @@ export default function ProfileSettings() {
         ...(v.latitude !== '' ? { latitude: +v.latitude, longitude: +v.longitude } : {}),
         timeZone: v.timeZone, portfolioImages: portfolio,
       });
-      await qc.invalidateQueries({ queryKey: ['my-profile'] });
+      await qc.invalidateQueries({ queryKey: queryKeys.myProfile });
       notify('success', 'Business profile saved.');
     } catch (e) {
       const f = getFieldErrors(e);

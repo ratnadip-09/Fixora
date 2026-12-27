@@ -11,6 +11,7 @@ import { EmptyState, ErrorState } from '@/components/ui/EmptyState';
 import { Textarea } from '@/components/ui/Field';
 import { PageHeading } from '@/components/ui/PageHeading';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { queryKeys } from '@/services/queryKeys';
 
 function ReviewItem({ r }: { r: ProviderReview }) {
   const qc = useQueryClient();
@@ -19,7 +20,7 @@ function ReviewItem({ r }: { r: ProviderReview }) {
   const [text, setText] = useState(r.providerReply ?? '');
   const reply = useMutation({
     mutationFn: () => replyToReview(r.id, text),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['provider-reviews'] }); setOpen(false); notify('success', 'Reply posted.'); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: queryKeys.providerReviews }); setOpen(false); notify('success', 'Reply posted.'); },
     onError: (e) => notify('error', getErrorMessage(e)),
   });
   return (
@@ -43,7 +44,7 @@ function ReviewItem({ r }: { r: ProviderReview }) {
 }
 
 export default function ProviderReviews() {
-  const { data, isLoading, error, refetch } = useQuery({ queryKey: ['provider-reviews'], queryFn: fetchProviderReviews });
+  const { data, isLoading, error, refetch } = useQuery({ queryKey: queryKeys.providerReviews, queryFn: fetchProviderReviews });
   return (
     <>
       <PageHeading title="Reviews" subtitle="What customers say about your work." />

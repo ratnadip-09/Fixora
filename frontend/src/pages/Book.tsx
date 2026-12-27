@@ -15,6 +15,7 @@ import { ErrorState } from '@/components/ui/EmptyState';
 import { Textarea } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { queryKeys } from '@/services/queryKeys';
 
 const schema = z.object({
   line1: z.string().trim().min(3, 'Enter the street address').max(200),
@@ -34,8 +35,8 @@ export default function Book() {
   const [date, setDate] = useState('');
   const [slot, setSlot] = useState('');
 
-  const service = useQuery({ queryKey: ['service', serviceId], queryFn: () => fetchService(serviceId), retry: false });
-  const slots = useQuery({ queryKey: ['slots', serviceId, date], queryFn: () => fetchSlots(serviceId, date), enabled: !!date });
+  const service = useQuery({ queryKey: queryKeys.service(serviceId), queryFn: () => fetchService(serviceId), retry: false });
+  const slots = useQuery({ queryKey: queryKeys.slots(serviceId, date), queryFn: () => fetchSlots(serviceId, date), enabled: !!date });
   const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm<Values>({ resolver: zodResolver(schema) });
 
   if (service.isLoading) return <div className="container-page space-y-4 py-12"><Skeleton className="h-10 w-1/2" /><Skeleton className="h-64" /></div>;
@@ -51,7 +52,7 @@ export default function Book() {
         serviceId, startsAt: slot, notes: v.notes || undefined,
         address: { line1: v.line1, line2: v.line2 || undefined, city: v.city, state: v.state || undefined, postalCode: v.postalCode || undefined },
       });
-      await qc.invalidateQueries({ queryKey: ['bookings'] });
+      await qc.invalidateQueries({ queryKey: queryKeys.bookings.all });
       notify('success', 'Request sent. You’ll be notified when the provider responds.');
       navigate(`/customer/bookings/${b.id}`);
     } catch (e) {

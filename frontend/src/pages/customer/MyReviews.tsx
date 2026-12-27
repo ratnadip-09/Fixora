@@ -8,9 +8,10 @@ import { buttonStyles } from '@/components/ui/Button';
 import { EmptyState, ErrorState } from '@/components/ui/EmptyState';
 import { PageHeading } from '@/components/ui/PageHeading';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { queryKeys } from '@/services/queryKeys';
 
 export default function MyReviews() {
-  const { data, isLoading, error, refetch } = useQuery({ queryKey: ['my-reviews'], queryFn: fetchMyReviews });
+  const { data, isLoading, error, refetch } = useQuery({ queryKey: queryKeys.myReviews, queryFn: fetchMyReviews });
   return (
     <>
       <PageHeading title="My reviews" subtitle="Reviews you’ve written for completed jobs." />

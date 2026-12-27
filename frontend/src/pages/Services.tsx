@@ -11,6 +11,7 @@ import { EmptyState, ErrorState } from '@/components/ui/EmptyState';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Field';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { queryKeys } from '@/services/queryKeys';
 
 const KEYS = ['q', 'category', 'city', 'minPrice', 'maxPrice', 'minRating', 'lat', 'lng', 'radiusKm', 'sort', 'page'] as const;
 
@@ -24,10 +25,10 @@ export default function Services() {
   // keep the form in sync when the URL changes (back button, landing-page search)
   useEffect(() => setForm(Object.fromEntries(KEYS.map((k) => [k, params.get(k) ?? '']))), [params]);
 
-  const categories = useQuery({ queryKey: ['categories'], queryFn: fetchCategories });
+  const categories = useQuery({ queryKey: queryKeys.categories, queryFn: fetchCategories });
   const apiParams = Object.fromEntries(KEYS.map((k) => [k, params.get(k) || undefined]).filter(([, v]) => v));
   const results = useQuery({
-    queryKey: ['search', params.toString()],
+    queryKey: queryKeys.search(params.toString()),
     queryFn: () => searchServices(apiParams),
     placeholderData: (prev) => prev,
   });

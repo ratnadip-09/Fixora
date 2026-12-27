@@ -18,24 +18,29 @@ export const queryKeys = {
   bookings: {
     all: ['bookings'],
     one: (id: Id) => ['bookings', 'one', id],
-    list: (scope: string) => ['bookings', 'list', scope],
+    list: (scope: string, page: number) => ['bookings', 'list', scope, page],
     recent: ['bookings', 'recent'],
     summary: ['bookings', 'summary'],
     provider: (params: Params | undefined) => ['bookings', 'provider', params],
     providerSummary: ['bookings', 'provider-summary'],
   },
   notifications: ['notifications'],
+  notificationsPage: (page: number) => ['notifications', 'page', page],
   favorites: ['favorites'],
+  favoritesPage: (page: number) => ['favorites', 'page', page],
   myReviews: ['my-reviews'],
+  myReviewsPage: (page: number) => ['my-reviews', 'page', page],
 
   // provider workspace
   myProfile: ['my-profile'],
   myServices: {
     all: ['my-services'],
     one: (id: Id) => ['my-services', 'one', id],
+    page: (page: number) => ['my-services', 'page', page],
   },
   availability: ['availability'],
   providerReviews: ['provider-reviews'],
+  providerReviewsPage: (page: number) => ['provider-reviews', 'page', page],
   providerAnalytics: ['provider-analytics'],
 
   // administration

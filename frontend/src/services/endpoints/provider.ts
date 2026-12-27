@@ -1,6 +1,7 @@
 // Provider workspace: profile, services, analytics.
 import type { ProviderAnalytics, MyService, ProviderProfile } from '@/types';
 import { api } from '../api';
+import { fetchPage } from './paging';
 import { data } from './unwrap';
 
 export const fetchMyProfile = () => data(api.get<{ profile: ProviderProfile }>('/provider/profile')).then((d) => d.profile);
@@ -13,3 +14,4 @@ export const createService = (body: ServicePayload) => data(api.post<{ service: 
 export const updateService = (id: string, body: Partial<ServicePayload>) => data(api.patch<{ service: MyService }>(`/provider/services/${id}`, body));
 export const deleteService = (id: string) => api.delete(`/provider/services/${id}`);
 export const fetchProviderAnalytics = () => data(api.get<ProviderAnalytics>('/provider/analytics'));
+export const fetchMyServicesPage = (page: number) => fetchPage<MyService>('/provider/services', 'services', page);

@@ -226,3 +226,12 @@ export interface AdminAnalytics {
 export interface PlatformSettings {
   bookingMinNoticeHours: number; bookingMaxAdvanceDays: number; cancelCutoffHours: number; slotStepMinutes: number; uploadsEnabled: boolean;
 }
+
+/** One page of a list, as returned by the API's paginated endpoints. */
+export interface PageOf<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+  pages: number;
+}

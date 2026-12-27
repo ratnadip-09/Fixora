@@ -9,6 +9,7 @@ import { formatDateTime, formatDuration, formatPrice } from '@/utils/format';
 import { BookingStatusBadge } from '@/components/BookingStatusBadge';
 import { ComplaintForm } from '@/components/ComplaintForm';
 import { Button } from '@/components/ui/Button';
+import { queryKeys } from '@/services/queryKeys';
 
 type Mode = null | 'reject' | 'cancel' | 'complete';
 
@@ -22,8 +23,8 @@ export function ProviderBookingCard({ b }: { b: Booking }) {
   const run = useMutation({
     mutationFn: (body: Parameters<typeof bookingAction>[1]) => bookingAction(b.id, body),
     onSuccess: (_, v) => {
-      qc.invalidateQueries({ queryKey: ['bookings'] });
-      qc.invalidateQueries({ queryKey: ['notifications'] });
+      qc.invalidateQueries({ queryKey: queryKeys.bookings.all });
+      qc.invalidateQueries({ queryKey: queryKeys.notifications });
       setMode(null);
       setText('');
       notify('success', { accept: 'Booking accepted.', reject: 'Request declined.', start: 'Job started.', complete: 'Job marked as completed.', cancel: 'Booking cancelled.' }[v.action]);

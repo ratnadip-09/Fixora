@@ -121,13 +121,14 @@ export const bookingService = {
     const who: Prisma.BookingWhereInput = viewer === 'CUSTOMER' ? { customerId: userId } : { provider: { userId } };
     const scope: Prisma.BookingWhereInput =
       q.scope === 'upcoming' ? { status: { in: ACTIVE }, endsAt: { gte: now } }
+      : q.scope === 'scheduled' ? { status: { in: ['ACCEPTED', 'IN_PROGRESS'] }, endsAt: { gte: now } }
       : q.scope === 'past' ? { OR: [{ status: { notIn: ACTIVE } }, { endsAt: { lt: now } }] }
       : {};
     const where: Prisma.BookingWhereInput = { AND: [who, scope, q.status ? { status: q.status } : {}] };
     const pageSize = q.pageSize ?? q.limit;
     const [total, rows] = await prisma.$transaction([
       prisma.booking.count({ where }),
-      prisma.booking.findMany({ where, include, ...pageArgs({ page: q.page, pageSize }), orderBy: [{ startsAt: q.scope === 'upcoming' ? 'asc' : 'desc' }, { id: 'asc' }] }),
+      prisma.booking.findMany({ where, include, ...pageArgs({ page: q.page, pageSize }), orderBy: [{ startsAt: q.scope === 'upcoming' || q.scope === 'scheduled' ? 'asc' : 'desc' }, { id: 'asc' }] }),
     ]);
     return { items: rows.map((r) => shape(r, viewer)), total, page: q.page, pageSize };
   },

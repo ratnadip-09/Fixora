@@ -6,6 +6,7 @@ import { createReview } from '@/services/endpoints';
 import { Button } from '@/components/ui/Button';
 import { Textarea } from '@/components/ui/Field';
 import { StarInput } from './Stars';
+import { queryKeys } from '@/services/queryKeys';
 
 export function ReviewForm({ bookingId }: { bookingId: string }) {
   const qc = useQueryClient();
@@ -21,7 +22,7 @@ export function ReviewForm({ bookingId }: { bookingId: string }) {
     setBusy(true);
     try {
       await createReview({ bookingId, rating, comment: comment || undefined });
-      await Promise.all([qc.invalidateQueries({ queryKey: ['bookings'] }), qc.invalidateQueries({ queryKey: ['my-reviews'] })]);
+      await Promise.all([qc.invalidateQueries({ queryKey: queryKeys.bookings.all }), qc.invalidateQueries({ queryKey: queryKeys.myReviews })]);
       notify('success', 'Thanks! Your review has been posted.');
     } catch (e) {
       setError(getErrorMessage(e));

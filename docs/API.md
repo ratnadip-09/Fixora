@@ -53,7 +53,7 @@ Base URL: `http://localhost:5000/api` (production: your Render URL + `/api`). Al
 | Method & path | Role | Description |
 |---|---|---|
 | POST `/bookings` | CUSTOMER | `{ serviceId, startsAt, address{line1,line2?,city,state?,postalCode?}, notes? }`. Transactional; re-validates the slot; 409 `SLOT_UNAVAILABLE` if taken. Rate-limited. |
-| GET `/bookings` | CUSTOMER | `?scope=upcoming\|past\|all&status=&limit=`. |
+| GET `/bookings` | CUSTOMER | `?scope=upcoming\|scheduled\|past\|all&status=&page=&pageSize=&limit=`. `scheduled` = accepted or in progress, not yet ended. |
 | GET `/bookings/summary` | CUSTOMER | `{ total, upcoming, completed, pending }`. |
 | GET `/bookings/:id` | CUSTOMER | Own booking (404 otherwise). |
 | PATCH `/bookings/:id/status` | CUSTOMER, PROVIDER | `{ action: accept\|reject\|start\|complete\|cancel, reason?, finalPrice? }`. Customers may only `cancel`. See status machine below. |

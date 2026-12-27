@@ -1,9 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Star } from 'lucide-react';
 import { useState } from 'react';
 import { useToast } from '@/contexts/ToastContext';
 import { getErrorMessage } from '@/services/api';
-import { fetchProviderReviews, replyToReview } from '@/services/endpoints';
+import { fetchProviderReviewsPage, replyToReview } from '@/services/endpoints';
 import type { ProviderReview } from '@/types';
 import { Stars } from '@/components/ui/Stars';
 import { Button } from '@/components/ui/Button';
@@ -11,6 +11,8 @@ import { EmptyState, ErrorState } from '@/components/ui/EmptyState';
 import { Textarea } from '@/components/ui/Field';
 import { PageHeading } from '@/components/ui/PageHeading';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { usePagedQuery } from '@/hooks/usePagedQuery';
+import { Pager } from '@/components/ui/DataTable';
 import { queryKeys } from '@/services/queryKeys';
 
 function ReviewItem({ r }: { r: ProviderReview }) {
@@ -44,14 +46,15 @@ function ReviewItem({ r }: { r: ProviderReview }) {
 }
 
 export default function ProviderReviews() {
-  const { data, isLoading, error, refetch } = useQuery({ queryKey: queryKeys.providerReviews, queryFn: fetchProviderReviews });
+  const { data, isLoading, error, refetch, page, setPage } = usePagedQuery({ queryKey: queryKeys.providerReviewsPage, queryFn: fetchProviderReviewsPage });
   return (
     <>
       <PageHeading title="Reviews" subtitle="What customers say about your work." />
       {error ? <ErrorState message={getErrorMessage(error)} onRetry={() => refetch()} />
         : isLoading ? <Skeleton className="h-40" />
-        : !data?.length ? <EmptyState icon={Star} title="No reviews yet" description="Reviews appear here after customers rate completed jobs." />
-        : <ul className="space-y-4">{data.map((r) => <ReviewItem key={r.id} r={r} />)}</ul>}
+        : !data?.items.length ? <EmptyState icon={Star} title="No reviews yet" description="Reviews appear here after customers rate completed jobs." />
+        : <ul className="space-y-4">{data.items.map((r) => <ReviewItem key={r.id} r={r} />)}</ul>}
+      {data && data.pages > 1 && <Pager page={page} total={data.total} pageSize={data.pageSize} onPage={setPage} />}
     </>
   );
 }

@@ -1,8 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Bell, BellOff } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { fetchNotifications, markAllNotificationsRead, markNotificationRead } from '@/services/endpoints';
+import { fetchNotificationsPage, markAllNotificationsRead, markNotificationRead } from '@/services/endpoints';
 import { getErrorMessage } from '@/services/api';
 import type { AppNotification } from '@/types';
 import { cn } from '@/utils/cn';
@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState, ErrorState } from '@/components/ui/EmptyState';
 import { PageHeading } from '@/components/ui/PageHeading';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { usePagedQuery } from '@/hooks/usePagedQuery';
+import { Pager } from '@/components/ui/DataTable';
 import { queryKeys } from '@/services/queryKeys';
 
 const ago = (iso: string) => {
@@ -24,7 +26,7 @@ export default function Notifications() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const { data, isLoading, error, refetch } = useQuery({ queryKey: queryKeys.notifications, queryFn: fetchNotifications, refetchInterval: 30_000 });
+  const { data, isLoading, error, refetch, page, setPage } = usePagedQuery({ queryKey: queryKeys.notificationsPage, queryFn: fetchNotificationsPage, refetchInterval: 30_000 });
   const refresh = () => qc.invalidateQueries({ queryKey: queryKeys.notifications });
   const readOne = useMutation({ mutationFn: markNotificationRead, onSuccess: refresh });
   const readAll = useMutation({ mutationFn: markAllNotificationsRead, onSuccess: refresh });
@@ -57,6 +59,7 @@ export default function Notifications() {
             ))}
           </ul>
         )}
+      {data && data.pages > 1 && <Pager page={page} total={data.total} pageSize={data.pageSize} onPage={setPage} />}
     </>
   );
 }

@@ -29,7 +29,7 @@ Nothing is rebuilt and the stack does not change. Database changes must preserve
 | 1.3 | Group frontend code by feature; split `endpoints.ts` | Done | |
 | 1.4a | Shared query keys | Done | |
 | 1.4b | Pagination controls on user lists | Done | |
-| 1.5 | Restore `.env.example` files and check configuration | Improve | M10 |
+| 1.5 | Restore `.env.example` files and check configuration | Done | M10 |
 | 2.1 | Password reset and email verification (needs an email provider) | Build | |
 | 2.2 | Review roles and ownership checks on every route | Verify | |
 | 2.3 | Per-device sessions with refresh-token reuse detection | Improve | H2 |

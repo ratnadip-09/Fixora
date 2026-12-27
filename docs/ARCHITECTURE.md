@@ -43,7 +43,9 @@ Logs are structured JSON with a request id that is also returned to the client a
 |---|---|
 | `services`, `repositories` | controllers, routes, middleware |
 | `utils` | controllers, routes, middleware, services, repositories |
-| `controllers`, `routes` | Prisma client, repositories (warning until Task 1.2) |
+| `controllers`, `routes` | Prisma client, repositories |
+
+Routes are split by feature (`routes/<feature>.routes.ts`); shared role guards are in `routes/guards.ts`. Each router declares full paths under `/api`.
 
 Services may use Prisma directly. Add a repository only when several services share the same queries. This supersedes the stricter wording in decision 1.
 

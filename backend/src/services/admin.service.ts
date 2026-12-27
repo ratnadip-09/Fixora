@@ -10,6 +10,30 @@ import { notificationService } from './notification.service';
 type CategoryInput = { name: string; description: string; imageUrl?: string; isActive?: boolean };
 
 export const adminService = {
+  /** Real counts from PostgreSQL – no hardcoded numbers. */
+  async stats() {
+    const [customers, providers, verifiedProviders, pendingProviders, bookings, completedBookings, pendingBookings] =
+      await Promise.all([
+        prisma.user.count({ where: { role: 'CUSTOMER' } }),
+        prisma.user.count({ where: { role: 'PROVIDER' } }),
+        prisma.providerProfile.count({ where: { verificationStatus: 'VERIFIED' } }),
+        prisma.providerProfile.count({ where: { verificationStatus: 'PENDING' } }),
+        prisma.booking.count(),
+        prisma.booking.count({ where: { status: 'COMPLETED' } }),
+        prisma.booking.count({ where: { status: 'PENDING' } }),
+      ]);
+    return {
+      customers,
+      providers,
+      verifiedProviders,
+      unverifiedProviders: providers - verifiedProviders,
+      pendingProviders,
+      bookings,
+      completedBookings,
+      pendingBookings,
+    };
+  },
+
   listCategories: () =>
     prisma.serviceCategory.findMany({ orderBy: { name: 'asc' }, include: { _count: { select: { services: true } } } }),
 

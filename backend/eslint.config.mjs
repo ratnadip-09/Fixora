@@ -31,10 +31,9 @@ export default tseslint.config(
     files: ['src/utils/**'],
     rules: { 'no-restricted-imports': forbid('error', 'controllers|routes|middleware|services|repositories', 'utils must stay independent of application layers.') },
   },
-  // A warning until Task 1.2 moves the existing database calls into services; then make it an error.
   {
     files: ['src/controllers/**', 'src/routes/**'],
-    rules: { 'no-restricted-imports': forbid('warn', 'config/prisma|repositories', 'Controllers and routes should go through a service.') },
+    rules: { 'no-restricted-imports': forbid('error', 'config/prisma|repositories', 'Controllers and routes should go through a service.') },
   },
   prettier,
 );

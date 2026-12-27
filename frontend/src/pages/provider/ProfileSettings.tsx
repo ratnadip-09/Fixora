@@ -11,10 +11,10 @@ import { fetchMyProfile, updateMyProfile } from '@/services/endpoints';
 import { Button } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/EmptyState';
 import { Textarea } from '@/components/ui/Field';
-import { ImageUploader } from '@/components/ui/ImageUploader';
+import { ImageUploader } from '@/components/uploads/ImageUploader';
 import { Input } from '@/components/ui/Input';
 import { PageHeading } from '@/components/ui/PageHeading';
-import { ChangePasswordForm } from '@/components/ChangePasswordForm';
+import { ChangePasswordForm } from '@/components/account/ChangePasswordForm';
 import { AccountForm } from '../customer/AccountForm';
 
 const validZone = (tz: string) => { try { new Intl.DateTimeFormat(undefined, { timeZone: tz }); return true; } catch { return false; } };

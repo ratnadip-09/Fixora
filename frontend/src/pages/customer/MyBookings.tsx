@@ -6,7 +6,7 @@ import { fetchBookings } from '@/services/endpoints';
 import { getErrorMessage } from '@/services/api';
 import { cn } from '@/utils/cn';
 import { formatDateTime, formatPrice } from '@/utils/format';
-import { BookingStatusBadge } from '@/components/BookingStatusBadge';
+import { BookingStatusBadge } from '@/components/booking/BookingStatusBadge';
 import { buttonStyles } from '@/components/ui/Button';
 import { EmptyState, ErrorState } from '@/components/ui/EmptyState';
 import { PageHeading } from '@/components/ui/PageHeading';

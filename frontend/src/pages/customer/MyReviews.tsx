@@ -3,7 +3,7 @@ import { Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { fetchMyReviews } from '@/services/endpoints';
 import { getErrorMessage } from '@/services/api';
-import { Stars } from '@/components/Stars';
+import { Stars } from '@/components/ui/Stars';
 import { buttonStyles } from '@/components/ui/Button';
 import { EmptyState, ErrorState } from '@/components/ui/EmptyState';
 import { PageHeading } from '@/components/ui/PageHeading';

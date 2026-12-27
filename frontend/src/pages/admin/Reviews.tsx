@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useToast } from '@/contexts/ToastContext';
 import { getErrorMessage } from '@/services/api';
 import { fetchAdminReviews, setReviewHidden } from '@/services/endpoints';
-import { Stars } from '@/components/Stars';
+import { Stars } from '@/components/ui/Stars';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { DataTable, Pager } from '@/components/ui/DataTable';

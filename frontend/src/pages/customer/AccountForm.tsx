@@ -7,7 +7,7 @@ import { useToast } from '@/contexts/ToastContext';
 import { getErrorMessage } from '@/services/api';
 import { updateMe } from '@/services/endpoints';
 import { Button } from '@/components/ui/Button';
-import { ImageUploader } from '@/components/ui/ImageUploader';
+import { ImageUploader } from '@/components/uploads/ImageUploader';
 import { Input } from '@/components/ui/Input';
 
 const schema = z.object({

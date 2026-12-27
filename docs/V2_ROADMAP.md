@@ -26,7 +26,7 @@ Nothing is rebuilt and the stack does not change. Database changes must preserve
 | **0.1–0.6** | Project audit and this roadmap | Done | |
 | 1.1 | Agree module boundaries and add lint/format tooling | Done | |
 | 1.2 | Split `routes/index.ts` by feature; move database calls out of routes and controllers | Done | |
-| 1.3 | Group frontend code by feature; split `endpoints.ts` | Improve | |
+| 1.3 | Group frontend code by feature; split `endpoints.ts` | Done | |
 | 1.4 | Shared query keys, pagination controls and helpers | Improve | pagination |
 | 1.5 | Restore `.env.example` files and check configuration | Improve | M10 |
 | 2.1 | Password reset and email verification (needs an email provider) | Build | |

@@ -5,7 +5,7 @@ import { useToast } from '@/contexts/ToastContext';
 import { getErrorMessage } from '@/services/api';
 import { fetchProviderReviews, replyToReview } from '@/services/endpoints';
 import type { ProviderReview } from '@/types';
-import { Stars } from '@/components/Stars';
+import { Stars } from '@/components/ui/Stars';
 import { Button } from '@/components/ui/Button';
 import { EmptyState, ErrorState } from '@/components/ui/EmptyState';
 import { Textarea } from '@/components/ui/Field';

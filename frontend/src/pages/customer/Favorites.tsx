@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { useToast } from '@/contexts/ToastContext';
 import { getErrorMessage } from '@/services/api';
 import { fetchFavorites, removeFavorite } from '@/services/endpoints';
-import { Stars } from '@/components/Stars';
+import { Stars } from '@/components/ui/Stars';
 import { Button, buttonStyles } from '@/components/ui/Button';
 import { EmptyState, ErrorState } from '@/components/ui/EmptyState';
 import { PageHeading } from '@/components/ui/PageHeading';

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { CalendarCheck, Clock, Search, ShieldCheck, ShieldAlert } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { BookingStatusBadge } from '@/components/BookingStatusBadge';
+import { BookingStatusBadge } from '@/components/booking/BookingStatusBadge';
 import { formatDateTime, formatPrice } from '@/utils/format';
 import { useAuth } from '@/contexts/AuthContext';
 import { fetchAdminStats, fetchBookings, fetchCustomerSummary, fetchProviderSummary } from '@/services/endpoints';

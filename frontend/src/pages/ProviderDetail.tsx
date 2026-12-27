@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import { addFavorite, fetchFavorites, fetchProvider, removeFavorite } from '@/services/endpoints';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
-import { Stars } from '@/components/Stars';
+import { Stars } from '@/components/ui/Stars';
 import { getErrorMessage } from '@/services/api';
 import { formatDuration, formatPrice } from '@/utils/format';
 import { buttonStyles } from '@/components/ui/Button';

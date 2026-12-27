@@ -1,4 +1,4 @@
-import { ChangePasswordForm } from '@/components/ChangePasswordForm';
+import { ChangePasswordForm } from '@/components/account/ChangePasswordForm';
 import { PageHeading } from '@/components/ui/PageHeading';
 
 export default function CustomerSettings() {

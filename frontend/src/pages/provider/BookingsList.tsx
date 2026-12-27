@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { fetchBookings } from '@/services/endpoints';
 import { getErrorMessage } from '@/services/api';
 import { cn } from '@/utils/cn';
-import { ProviderBookingCard } from '@/components/ProviderBookingCard';
+import { ProviderBookingCard } from '@/components/booking/ProviderBookingCard';
 import { EmptyState, ErrorState } from '@/components/ui/EmptyState';
 import { PageHeading } from '@/components/ui/PageHeading';
 import { Skeleton } from '@/components/ui/Skeleton';

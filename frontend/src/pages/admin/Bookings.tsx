@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { getErrorMessage } from '@/services/api';
 import { fetchAdminBookings } from '@/services/endpoints';
 import { formatDateTime, formatPrice } from '@/utils/format';
-import { BookingStatusBadge } from '@/components/BookingStatusBadge';
+import { BookingStatusBadge } from '@/components/booking/BookingStatusBadge';
 import { DataTable, Pager } from '@/components/ui/DataTable';
 import { ErrorState } from '@/components/ui/EmptyState';
 import { Select } from '@/components/ui/Field';

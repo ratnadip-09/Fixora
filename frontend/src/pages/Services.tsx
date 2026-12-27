@@ -5,7 +5,7 @@ import { useSearchParams } from 'react-router-dom';
 import { fetchCategories, searchServices } from '@/services/endpoints';
 import { getErrorMessage } from '@/services/api';
 import { useToast } from '@/contexts/ToastContext';
-import { ServiceCard } from '@/components/ServiceCard';
+import { ServiceCard } from '@/components/services/ServiceCard';
 import { Button } from '@/components/ui/Button';
 import { EmptyState, ErrorState } from '@/components/ui/EmptyState';
 import { Input } from '@/components/ui/Input';

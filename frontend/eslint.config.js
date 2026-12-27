@@ -33,10 +33,9 @@ export default tseslint.config(
     files: ['src/components/**'],
     rules: { 'no-restricted-imports': forbid('error', 'pages|layouts', 'Components must not depend on pages or layouts.') },
   },
-  // A warning until Task 1.3 moves data fetching out of the basic UI kit; then make it an error.
   {
     files: ['src/components/ui/**'],
-    rules: { 'no-restricted-imports': forbid('warn', 'pages|layouts|services|contexts', 'components/ui should be presentation only.') },
+    rules: { 'no-restricted-imports': forbid('error', 'pages|layouts|services|contexts', 'components/ui should be presentation only.') },
   },
   prettier,
 );

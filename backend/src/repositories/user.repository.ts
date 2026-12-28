@@ -40,6 +40,13 @@ export const userRepository = {
   updatePassword: (id: string, passwordHash: string) =>
     prisma.user.update({ where: { id }, data: { passwordHash, tokenVersion: { increment: 1 } }, include: withProfile }),
 
+  /** Password reset: changes nothing unless the hash is still the one the reset link was issued for. */
+  replacePassword: (id: string, currentHash: string, passwordHash: string) =>
+    prisma.user.updateMany({
+      where: { id, passwordHash: currentHash },
+      data: { passwordHash, tokenVersion: { increment: 1 } },
+    }),
+
   bumpTokenVersion: (id: string) =>
     prisma.user.update({ where: { id }, data: { tokenVersion: { increment: 1 } } }),
 };

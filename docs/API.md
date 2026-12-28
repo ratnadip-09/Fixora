@@ -16,7 +16,7 @@ Base URL: `http://localhost:5000/api` (production: your Render URL + `/api`). Al
 | 404 | `NOT_FOUND` (also returned for other people's bookings, to avoid id probing) |
 | 409 | `CONFLICT`, `SLOT_UNAVAILABLE` |
 | 429 | `RATE_LIMITED` |
-| 503 | `UPLOADS_DISABLED` |
+| 503 | `UPLOADS_DISABLED`, `EMAIL_DISABLED` |
 
 ## Health
 | Method & path | Role | Description |
@@ -32,6 +32,8 @@ Base URL: `http://localhost:5000/api` (production: your Render URL + `/api`). Al
 | POST `/auth/refresh` | cookie | Rotates the refresh cookie, returns a new `accessToken`. Foreign `Origin` → 403 `BAD_ORIGIN`. |
 | POST `/auth/logout` | cookie | Revokes refresh tokens (all devices). 204. |
 | POST `/auth/change-password` | ANY | `{ currentPassword, newPassword }`. Signs out all other devices, keeps this one. |
+| POST `/auth/forgot-password` | PUBLIC | `{ email }`. Always the same 200 message, whether or not the account exists. Emails a link valid for 30 minutes. 503 `EMAIL_DISABLED` if email is not configured in production. 5 requests per 15 minutes per IP. |
+| POST `/auth/reset-password` | PUBLIC | `{ token, newPassword }` → 204. The link works once. Signs out all devices. 400 for an invalid or expired link. |
 | GET `/auth/me` | ANY | Current user (never includes the password hash). |
 
 ## Account & uploads

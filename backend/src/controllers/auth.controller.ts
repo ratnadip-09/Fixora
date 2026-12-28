@@ -1,6 +1,7 @@
 import type { CookieOptions, Response } from 'express';
 import { env, isProd } from '../config/env';
 import { authService } from '../services/auth.service';
+import { passwordResetService } from '../services/password-reset.service';
 import { asyncHandler } from '../utils/asyncHandler';
 
 const REFRESH_COOKIE = 'fixora_rt';
@@ -34,7 +35,12 @@ export const authController = {
   }),
 
   refresh: asyncHandler(async (req, res) => {
-    const { user, accessToken, refreshToken } = await authService.refresh(req.cookies?.[REFRESH_COOKIE]);
+    const cookie = req.cookies?.[REFRESH_COOKIE];
+    if (!cookie) {
+      res.status(204).end();
+      return;
+    }
+    const { user, accessToken, refreshToken } = await authService.refresh(cookie);
     setRefreshCookie(res, refreshToken);
     res.json({ user, accessToken });
   }),
@@ -49,6 +55,16 @@ export const authController = {
     const { user, accessToken, refreshToken } = await authService.changePassword(req.auth!.userId, req.body.currentPassword, req.body.newPassword);
     setRefreshCookie(res, refreshToken);
     res.json({ user, accessToken });
+  }),
+
+  forgotPassword: asyncHandler(async (req, res) => {
+    await passwordResetService.request(req.body.email);
+    res.json({ message: 'If an account exists for that email, a reset link is on its way.' });
+  }),
+
+  resetPassword: asyncHandler(async (req, res) => {
+    await passwordResetService.reset(req.body.token, req.body.newPassword);
+    res.status(204).end();
   }),
 
   me: asyncHandler(async (req, res) => {

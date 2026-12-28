@@ -49,6 +49,9 @@ export default function Login() {
         )}
         <Input label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
         <Input label="Password" type="password" autoComplete="current-password" error={errors.password?.message} {...register('password')} />
+        <p className="text-right text-sm">
+          <Link to="/forgot-password" className="font-semibold text-primary hover:underline">Forgot password?</Link>
+        </p>
         <Button type="submit" size="lg" className="w-full" loading={isSubmitting}>Sign in</Button>
       </form>
     </AuthShell>

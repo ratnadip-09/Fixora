@@ -8,3 +8,7 @@ export const updateMe = (body: { name?: string; phone?: string; avatarUrl?: stri
   data(api.patch<{ user: User }>('/users/me', body)).then((d) => d.user);
 export const changePassword = (body: { currentPassword: string; newPassword: string }) =>
   data(api.post<{ user: User; accessToken: string }>('/auth/change-password', body));
+export const requestPasswordReset = (email: string) =>
+  data(api.post<{ message: string }>('/auth/forgot-password', { email }));
+export const resetPassword = (body: { token: string; newPassword: string }) =>
+  data(api.post<void>('/auth/reset-password', body)).then(() => undefined);

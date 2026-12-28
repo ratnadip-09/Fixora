@@ -116,7 +116,7 @@ TEST_DATABASE_URL=postgresql://… npm run test:integration   # backend, real Po
 - **Dependencies:** `npm audit --omit=dev` reports **0 vulnerabilities** for both apps (checked while building Level 5: Express 4.22.3, bcrypt 6, zod 4, react-router 7, axios 1.22). CI fails on any high-severity production advisory.
 - **Known, dev-only advisories:** `npm audit` (including dev tools) still lists issues in `vitest`/`vite`/`esbuild` whose fixes need major upgrades (vitest 5 / vite 8, which didn't resolve cleanly with the current toolchain). They affect the local dev server and Vitest UI, not production code: don't run `vitest --ui` or the dev servers on untrusted networks, and plan that upgrade as routine maintenance.
 - **Auth:** short-lived in-memory access token, rotating httpOnly refresh cookie, per-request account-status check, CSRF origin guard on cookie endpoints, rate limits on auth and booking routes, strict single-origin CORS, Helmet headers, 1 MB body limit, bcrypt (12 rounds), password hashes never serialised.
-- **Not included:** email verification and password reset (need an email provider), 2FA, online payments.
+- **Not included:** email verification, 2FA, online payments.
 
 ## Production notes
 

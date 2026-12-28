@@ -27,6 +27,10 @@ services:
         generateValue: true
       - key: CLIENT_URL
         sync: false       # exact origin of the Vercel site, e.g. https://fixora.vercel.app (no trailing slash)
+      - key: RESEND_API_KEY
+        sync: false       # password reset emails
+      - key: EMAIL_FROM
+        sync: false
       - key: CLOUDINARY_CLOUD_NAME
         sync: false
       - key: CLOUDINARY_API_KEY

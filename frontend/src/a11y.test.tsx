@@ -5,8 +5,10 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { ChangePasswordForm } from '@/components/account/ChangePasswordForm';
 import { ReviewForm } from '@/components/reviews/ReviewForm';
+import ForgotPassword from '@/pages/auth/ForgotPassword';
 import Login from '@/pages/auth/Login';
 import Register from '@/pages/auth/Register';
+import ResetPassword from '@/pages/auth/ResetPassword';
 import Landing from '@/pages/Landing';
 import Services from '@/pages/Services';
 import { About, Contact, Faq, Privacy, Terms } from '@/pages/StaticPages';
@@ -38,6 +40,8 @@ describe('accessibility (axe)', () => {
     ['Landing page', <Landing />],
     ['Login', <Login />],
     ['Register', <Register />],
+    ['Forgot password', <ForgotPassword />],
+    ['Reset password', <ResetPassword />, '/reset-password#token=abc'],
     ['Services search', <Services />],
     ['About', <About />],
     ['Contact', <Contact />],
@@ -46,8 +50,8 @@ describe('accessibility (axe)', () => {
     ['Privacy', <Privacy />],
     ['Review form', <ReviewForm bookingId="b1" />],
     ['Change password form', <ChangePasswordForm />],
-  ])('%s has no detectable violations', async (_name, ui) => {
-    expect(await check(ui)).toHaveNoViolations();
+  ])('%s has no detectable violations', async (_name, ui, route?: string) => {
+    expect(await check(ui, route)).toHaveNoViolations();
   });
 
   it('landing page exposes one h1 and labelled landmarks', async () => {

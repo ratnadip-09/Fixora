@@ -27,6 +27,9 @@ export const envSchema = z.object({
   CLOUDINARY_CLOUD_NAME: z.string().optional(),
   CLOUDINARY_API_KEY: z.string().optional(),
   CLOUDINARY_API_SECRET: z.string().optional(),
+  // Optional: in production, password reset returns HTTP 503 until both are set.
+  RESEND_API_KEY: z.string().optional(),
+  EMAIL_FROM: z.string().optional(),
   // Optional signed upload preset (configure size limits and moderation in the Cloudinary console).
   CLOUDINARY_UPLOAD_PRESET: z.string().optional(),
 });

@@ -11,6 +11,7 @@ import { cn } from '@/utils/cn';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { AuthShell } from './AuthShell';
+import { newPasswordSchema } from '@/utils/password';
 
 // Mirrors the backend rules; the backend remains the source of truth.
 const schema = z
@@ -20,12 +21,7 @@ const schema = z
     email: z.string().trim().email('Enter a valid email address'),
     phone: z.string().trim().regex(/^(\+?[0-9\s-]{7,15})?$/, 'Enter a valid phone number').optional(),
     businessName: z.string().trim().max(100).optional(),
-    password: z
-      .string()
-      .min(8, 'Use at least 8 characters')
-      .regex(/[a-z]/, 'Include a lowercase letter')
-      .regex(/[A-Z]/, 'Include an uppercase letter')
-      .regex(/[0-9]/, 'Include a number'),
+    password: newPasswordSchema,
   })
   .refine((d) => d.role !== 'PROVIDER' || (d.businessName?.length ?? 0) >= 2, {
     path: ['businessName'],

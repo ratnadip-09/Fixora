@@ -37,5 +37,14 @@ export const changePasswordSchema = z
   .object({ currentPassword: z.string().min(1, 'Enter your current password').max(72), newPassword: passwordSchema })
   .refine((d) => d.currentPassword !== d.newPassword, { path: ['newPassword'], message: 'Choose a password different from your current one' });
 
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().toLowerCase().email('Enter a valid email address'),
+});
+
+export const resetPasswordSchema = z.object({
+  token: z.string().min(1, 'The reset link is incomplete').max(1000),
+  newPassword: passwordSchema,
+});
+
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;

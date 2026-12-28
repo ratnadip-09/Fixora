@@ -22,6 +22,14 @@ export const authLimiter = rateLimit({
   message: { error: { code: 'RATE_LIMITED', message: 'Too many attempts. Try again in a few minutes.' } },
 });
 
+/** Reset emails are limited harder, so the endpoint can't be used to flood an inbox. */
+export const passwordResetLimiter = rateLimit({
+  ...common,
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  message: { error: { code: 'RATE_LIMITED', message: 'Too many reset requests. Try again in a few minutes.' } },
+});
+
 export const bookingLimiter = rateLimit({
   ...common,
   windowMs: 10 * 60 * 1000,

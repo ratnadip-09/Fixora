@@ -7,11 +7,12 @@ import { getErrorMessage, getFieldErrors, setAccessToken } from '@/services/api'
 import { changePassword } from '@/services/endpoints';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { newPasswordSchema, PASSWORD_HINT } from '@/utils/password';
 
 const schema = z
   .object({
     currentPassword: z.string().min(1, 'Enter your current password'),
-    newPassword: z.string().min(8, 'Use at least 8 characters').max(72).regex(/[a-z]/, 'Include a lowercase letter').regex(/[A-Z]/, 'Include an uppercase letter').regex(/[0-9]/, 'Include a number'),
+    newPassword: newPasswordSchema,
     confirm: z.string(),
   })
   .refine((d) => d.newPassword === d.confirm, { path: ['confirm'], message: 'Passwords don’t match' })
@@ -46,7 +47,7 @@ export function ChangePasswordForm() {
       </div>
       {errors.root && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{errors.root.message}</p>}
       <Input label="Current password" type="password" autoComplete="current-password" error={errors.currentPassword?.message} {...register('currentPassword')} />
-      <Input label="New password" type="password" autoComplete="new-password" hint="At least 8 characters with upper- and lowercase letters and a number." error={errors.newPassword?.message} {...register('newPassword')} />
+      <Input label="New password" type="password" autoComplete="new-password" hint={PASSWORD_HINT} error={errors.newPassword?.message} {...register('newPassword')} />
       <Input label="Confirm new password" type="password" autoComplete="new-password" error={errors.confirm?.message} {...register('confirm')} />
       <Button type="submit" loading={isSubmitting}>Update password</Button>
     </form>

@@ -4,7 +4,7 @@ import { ApiError } from '../utils/ApiError';
 import { signAccessToken, signRefreshToken, verifyRefreshToken } from '../utils/jwt';
 import type { LoginInput, RegisterInput } from '../validators/auth.validators';
 
-const BCRYPT_ROUNDS = 12;
+export const BCRYPT_ROUNDS = 12;
 // Compared against when the email is unknown so response time doesn't reveal which emails exist.
 const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', BCRYPT_ROUNDS);
 
@@ -56,7 +56,12 @@ export const authService = {
   /** Rotates the refresh token and returns a fresh access token. */
   async refresh(refreshToken: string | undefined) {
     if (!refreshToken) throw ApiError.unauthorized();
-    const payload = verifyRefreshToken(refreshToken);
+    let payload;
+    try {
+      payload = verifyRefreshToken(refreshToken);
+    } catch {
+      throw ApiError.unauthorized('Session expired. Please sign in again.');
+    }
     const user = await userRepository.findById(payload.sub);
     if (!user || user.tokenVersion !== payload.tv) throw ApiError.unauthorized('Session expired. Please sign in again.');
     assertActive(user);

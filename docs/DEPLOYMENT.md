@@ -11,6 +11,7 @@ Frontend → **Vercel**, API + PostgreSQL → **Render**, images → **Cloudinar
 2. Set the `sync: false` variables:
    - `CLIENT_URL` – the exact Vercel origin, e.g. `https://fixora.vercel.app` (no trailing slash). It controls CORS, the CSRF origin check and Socket.IO.
    - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (optional; uploads are disabled without them).
+   - `RESEND_API_KEY`, `EMAIL_FROM` (needed for password reset). Create a key at resend.com and verify your own domain there; without a verified domain Resend only delivers to your own address.
    - Optional rule overrides: `BOOKING_MIN_NOTICE_HOURS`, `BOOKING_MAX_ADVANCE_DAYS`, `CANCEL_CUTOFF_HOURS`, `SLOT_STEP_MINUTES`.
 3. JWT secrets are generated for you. To rotate them, set new values (everyone must sign in again).
 4. On every deploy the start command runs `prisma migrate deploy`, then `npm run db:setup` (idempotent exclusion/CHECK constraints and trigram indexes), then starts the API. Health check: `/api/health/ready`.

@@ -1,6 +1,7 @@
 import type { CookieOptions, Response } from 'express';
 import { env, isProd } from '../config/env';
 import { authService } from '../services/auth.service';
+import { emailVerificationService } from '../services/email-verification.service';
 import { passwordResetService } from '../services/password-reset.service';
 import { asyncHandler } from '../utils/asyncHandler';
 
@@ -65,6 +66,16 @@ export const authController = {
   resetPassword: asyncHandler(async (req, res) => {
     await passwordResetService.reset(req.body.token, req.body.newPassword);
     res.status(204).end();
+  }),
+
+  verifyEmail: asyncHandler(async (req, res) => {
+    await emailVerificationService.verify(req.body.token);
+    res.status(204).end();
+  }),
+
+  resendVerification: asyncHandler(async (req, res) => {
+    await emailVerificationService.resend(req.auth!.userId);
+    res.json({ message: 'If your email still needs verification, a new link is on its way.' });
   }),
 
   me: asyncHandler(async (req, res) => {

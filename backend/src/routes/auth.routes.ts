@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { authController } from '../controllers/auth.controller';
 import { authenticate } from '../middleware/auth';
 import { requireTrustedOrigin } from '../middleware/origin';
-import { authLimiter, passwordResetLimiter } from '../middleware/rateLimit';
+import { authLimiter, passwordResetLimiter, verificationEmailLimiter } from '../middleware/rateLimit';
 import { validate } from '../middleware/validate';
 import {
   changePasswordSchema,
@@ -10,6 +10,7 @@ import {
   loginSchema,
   registerSchema,
   resetPasswordSchema,
+  verifyEmailSchema,
 } from '../validators/auth.validators';
 
 const router = Router();
@@ -33,6 +34,8 @@ router.post(
   authController.forgotPassword,
 );
 router.post('/auth/reset-password', authLimiter, validate({ body: resetPasswordSchema }), authController.resetPassword);
+router.post('/auth/verify-email', authLimiter, validate({ body: verifyEmailSchema }), authController.verifyEmail);
+router.post('/auth/resend-verification', verificationEmailLimiter, authenticate, authController.resendVerification);
 router.get('/auth/me', authenticate, authController.me);
 
 export default router;

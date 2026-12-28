@@ -8,6 +8,7 @@ import { useRealtime } from '@/hooks/useRealtime';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { navByRole } from '@/features/navigation';
+import { VerifyEmailBanner } from '@/components/account/VerifyEmailBanner';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { Logo } from '@/components/ui/Logo';
 import { Badge } from '@/components/ui/Badge';
@@ -80,6 +81,7 @@ export function DashboardLayout() {
             </Button>
           </div>
         </header>
+        {user.emailVerificationPending && <VerifyEmailBanner email={user.email} />}
         <main className="flex-1 p-4 sm:p-8">
           <Outlet />
         </main>

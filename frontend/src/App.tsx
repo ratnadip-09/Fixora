@@ -22,6 +22,7 @@ const Book = page(() => import('@/pages/Book'));
 const Notifications = page(() => import('@/pages/Notifications'));
 const ForgotPassword = page(() => import('@/pages/auth/ForgotPassword'));
 const ResetPassword = page(() => import('@/pages/auth/ResetPassword'));
+const VerifyEmail = page(() => import('@/pages/auth/VerifyEmail'));
 const About = named(() => import('@/pages/StaticPages'), 'About');
 const Contact = named(() => import('@/pages/StaticPages'), 'Contact');
 const Faq = named(() => import('@/pages/StaticPages'), 'Faq');
@@ -84,9 +85,10 @@ export default function App() {
             </Route>
           </Route>
 
-          {/* Outside GuestRoute: a reset link must also work in a browser that is still signed in. */}
+          {/* Outside GuestRoute: emailed links must also work in a browser that is still signed in. */}
           <Route path="forgot-password" element={<ForgotPassword />} />
           <Route path="reset-password" element={<ResetPassword />} />
+          <Route path="verify-email" element={<VerifyEmail />} />
 
           <Route element={<GuestRoute />}>
             <Route path="login" element={<Login />} />

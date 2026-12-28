@@ -41,7 +41,12 @@ export const passwordResetService = {
 
     const hash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
     // Conditional on the old hash, so two simultaneous uses of one link cannot both succeed.
-    const { count } = await userRepository.replacePassword(user.id, user.passwordHash, hash);
+    const { count } = await userRepository.replacePassword(
+      user.id,
+      user.passwordHash,
+      hash,
+      user.emailVerifiedAt ?? new Date(), // using an emailed link proves the address
+    );
     if (count !== 1) throw invalidLink();
   },
 };

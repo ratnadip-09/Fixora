@@ -67,6 +67,8 @@ model User {
   id           String        @id @default(uuid())
   email        String        @unique
   passwordHash String
+  // Set when the owner confirms the address. Nothing is blocked while it is empty.
+  emailVerifiedAt DateTime?
   name         String
   phone        String?
   avatarUrl    String?

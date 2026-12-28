@@ -10,6 +10,8 @@ export interface User {
   role: Role;
   status: 'ACTIVE' | 'SUSPENDED';
   createdAt: string;
+  /** true when the address is unconfirmed and the server can send the email */
+  emailVerificationPending?: boolean;
   providerProfile: {
     id: string;
     businessName: string;

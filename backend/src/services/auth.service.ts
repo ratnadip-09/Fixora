@@ -2,7 +2,9 @@ import bcrypt from 'bcrypt';
 import { userRepository } from '../repositories/user.repository';
 import { ApiError } from '../utils/ApiError';
 import { signAccessToken, signRefreshToken, verifyRefreshToken } from '../utils/jwt';
+import { canSendMail } from '../utils/mailer';
 import type { LoginInput, RegisterInput } from '../validators/auth.validators';
+import { sendVerificationEmail } from './email-verification.service';
 
 export const BCRYPT_ROUNDS = 12;
 // Compared against when the email is unknown so response time doesn't reveal which emails exist.
@@ -13,7 +15,8 @@ type UserRecord = NonNullable<Awaited<ReturnType<typeof userRepository.findById>
 /** Strips secrets before anything leaves the service layer. */
 export function toPublicUser(user: UserRecord) {
   const { passwordHash: _p, tokenVersion: _t, ...safe } = user;
-  return safe;
+  // Only ask for verification when an email can actually be sent.
+  return { ...safe, emailVerificationPending: !user.emailVerifiedAt && canSendMail() };
 }
 
 function issueTokens(user: Pick<UserRecord, 'id' | 'role' | 'tokenVersion'>) {
@@ -42,6 +45,7 @@ export const authService = {
       businessName: input.businessName,
       passwordHash: await bcrypt.hash(input.password, BCRYPT_ROUNDS),
     });
+    sendVerificationEmail(user);
     return { user: toPublicUser(user), ...issueTokens(user) };
   },
 
@@ -56,12 +60,7 @@ export const authService = {
   /** Rotates the refresh token and returns a fresh access token. */
   async refresh(refreshToken: string | undefined) {
     if (!refreshToken) throw ApiError.unauthorized();
-    let payload;
-    try {
-      payload = verifyRefreshToken(refreshToken);
-    } catch {
-      throw ApiError.unauthorized('Session expired. Please sign in again.');
-    }
+    const payload = verifyRefreshToken(refreshToken);
     const user = await userRepository.findById(payload.sub);
     if (!user || user.tokenVersion !== payload.tv) throw ApiError.unauthorized('Session expired. Please sign in again.');
     assertActive(user);

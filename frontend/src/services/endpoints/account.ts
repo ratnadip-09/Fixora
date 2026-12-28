@@ -12,3 +12,6 @@ export const requestPasswordReset = (email: string) =>
   data(api.post<{ message: string }>('/auth/forgot-password', { email }));
 export const resetPassword = (body: { token: string; newPassword: string }) =>
   data(api.post<void>('/auth/reset-password', body)).then(() => undefined);
+export const verifyEmail = (token: string) =>
+  data(api.post<void>('/auth/verify-email', { token })).then(() => undefined);
+export const resendVerification = () => data(api.post<{ message: string }>('/auth/resend-verification'));

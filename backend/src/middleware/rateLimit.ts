@@ -30,6 +30,13 @@ export const passwordResetLimiter = rateLimit({
   message: { error: { code: 'RATE_LIMITED', message: 'Too many reset requests. Try again in a few minutes.' } },
 });
 
+export const verificationEmailLimiter = rateLimit({
+  ...common,
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  message: { error: { code: 'RATE_LIMITED', message: 'Too many emails requested. Try again in a few minutes.' } },
+});
+
 export const bookingLimiter = rateLimit({
   ...common,
   windowMs: 10 * 60 * 1000,

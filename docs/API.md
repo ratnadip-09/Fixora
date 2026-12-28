@@ -34,6 +34,8 @@ Base URL: `http://localhost:5000/api` (production: your Render URL + `/api`). Al
 | POST `/auth/change-password` | ANY | `{ currentPassword, newPassword }`. Signs out all other devices, keeps this one. |
 | POST `/auth/forgot-password` | PUBLIC | `{ email }`. Always the same 200 message, whether or not the account exists. Emails a link valid for 30 minutes. 503 `EMAIL_DISABLED` if email is not configured in production. 5 requests per 15 minutes per IP. |
 | POST `/auth/reset-password` | PUBLIC | `{ token, newPassword }` → 204. The link works once. Signs out all devices. 400 for an invalid or expired link. |
+| POST `/auth/verify-email` | PUBLIC | `{ token }` → 204. Link from the sign-up email, valid 24 hours. |
+| POST `/auth/resend-verification` | ANY | Sends a new link if the email is unverified. 503 `EMAIL_DISABLED` if email is not configured in production. 5 requests per 15 minutes per IP. |
 | GET `/auth/me` | ANY | Current user (never includes the password hash). |
 
 ## Account & uploads

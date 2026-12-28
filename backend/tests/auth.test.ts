@@ -138,14 +138,11 @@ describe('session handling', () => {
   });
 
   it('refresh without a cookie is a quiet no-session response', async () => {
-    const res = await request(app).post('/api/auth/refresh');
-    expect(res.status).toBe(204);
+    expect((await request(app).post('/api/auth/refresh')).status).toBe(204);
   });
 
   it('refresh with an invalid signed cookie returns 401', async () => {
-    const res = await request(app)
-      .post('/api/auth/refresh')
-      .set('Cookie', 'fixora_rt=not-a-valid-refresh-token');
+    const res = await request(app).post('/api/auth/refresh').set('Cookie', 'fixora_rt=not-a-valid-refresh-token');
     expect(res.status).toBe(401);
   });
 });

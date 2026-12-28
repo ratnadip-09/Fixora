@@ -56,7 +56,7 @@ describe('Cloudinary image URL allow-list', () => {
 describe('upload signature', () => {
   it('signs allowed formats, folder and timestamp (alphabetical) and returns the same values to the client', async () => {
     vi.resetModules();
-    for (const [k, v] of [['CLOUDINARY_CLOUD_NAME', 'demo'], ['CLOUDINARY_API_KEY', 'key123'], ['CLOUDINARY_API_SECRET', 'shh']]) vi.stubEnv(k, v);
+    for (const [k, v] of [['CLOUDINARY_CLOUD_NAME', 'demo'], ['CLOUDINARY_API_KEY', 'key123'], ['CLOUDINARY_API_SECRET', 'shh'], ['CLOUDINARY_UPLOAD_PRESET', '']]) vi.stubEnv(k, v);
     const { createHash } = await import('node:crypto');
     const { createUploadSignature } = await import('../src/services/upload.service');
     const r = createUploadSignature('avatars');

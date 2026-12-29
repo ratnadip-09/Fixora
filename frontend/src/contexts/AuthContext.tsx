@@ -57,10 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Restore the session from the httpOnly refresh cookie on first load.
   useEffect(() => {
     refreshSession()
-      .then((r) => {
-        if (r) apply(r.user, r.accessToken);
-        else changeUser(null);
-      })
+      .then((r) => apply(r.user, r.accessToken))
       .catch(() => changeUser(null))
       .finally(() => setLoading(false));
   }, [apply, changeUser]);

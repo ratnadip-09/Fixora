@@ -33,7 +33,7 @@ Nothing is rebuilt and the stack does not change. Database changes must preserve
 | 2.1a | Password reset: API and email sending | Done | |
 | 2.1b | Password reset: web pages | Done | |
 | 2.1c | Email verification | Done | |
-| 2.2 | Review roles and ownership checks on every route | Verify | |
+| 2.2 | Review roles and ownership checks on every route | Done | |
 | 2.3 | Per-device sessions with refresh-token reuse detection | Improve | H2 |
 | 2.4 | Close validation gaps, including case-insensitive email protection | Verify | |
 | 2.5 | Review rate limits and security headers | Verify | |

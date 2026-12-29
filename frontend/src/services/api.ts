@@ -23,11 +23,11 @@ interface AuthResponse {
   accessToken: string;
 }
 
-let refreshing: Promise<AuthResponse | null> | null = null;
+let refreshing: Promise<AuthResponse> | null = null;
 export const refreshSession = () => {
   refreshing ??= api
-    .post<AuthResponse | null>('/auth/refresh')
-    .then((r) => r.status === 204 ? null : r.data)
+    .post<AuthResponse>('/auth/refresh')
+    .then((r) => r.data)
     .finally(() => {
       refreshing = null;
     });
@@ -48,9 +48,7 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && original && !original._retried && !isAuthCall) {
       original._retried = true;
       try {
-        const session = await refreshSession();
-        if (!session) throw new Error('No refresh session');
-        const fresh = session.accessToken;
+        const { accessToken: fresh } = await refreshSession();
         setAccessToken(fresh);
         return api(original);
       } catch {

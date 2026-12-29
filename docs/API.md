@@ -42,7 +42,7 @@ Base URL: `http://localhost:5000/api` (production: your Render URL + `/api`). Al
 | Method & path | Role | Description |
 |---|---|---|
 | PATCH `/users/me` | ANY | `{ name?, phone?, avatarUrl? }` (empty string clears phone/avatar). |
-| POST `/uploads/signature` | ANY | `{ folder: avatars\|portfolio\|categories }` → signed Cloudinary upload params (`allowedFormats`, optional `uploadPreset` must be sent exactly as returned). 503 `UPLOADS_DISABLED` until configured. |
+| POST `/uploads/signature` | ANY | `{ folder: avatars\|portfolio\|categories }` → signed Cloudinary upload params (`allowedFormats`, optional `uploadPreset` must be sent exactly as returned). `avatars`: any role; `portfolio`: PROVIDER; `categories`: ADMIN (otherwise 403). 503 `UPLOADS_DISABLED` until configured. |
 
 ## Public discovery
 | Method & path | Role | Description |

@@ -34,7 +34,8 @@ const serviceFields = z.object({
   categoryId: z.string().uuid('Choose a category'),
   title: z.string().trim().min(3, 'Enter at least 3 characters').max(100),
   description: z.string().trim().min(10, 'Describe the service in at least 10 characters').max(1500),
-  basePrice: z.coerce.number().positive('Enter a price above 0').max(1_000_000),
+  // At least one paisa: smaller amounts would be stored as 0.00.
+  basePrice: z.coerce.number().min(0.01, 'Enter a price above 0').max(1_000_000),
   priceUnit: z.enum(['FIXED', 'HOURLY']),
   durationMinutes: z.coerce.number().int().min(15).max(720),
   isActive: z.boolean().optional(),

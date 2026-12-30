@@ -5,7 +5,7 @@ vi.mock('../src/config/prisma', () => ({ prisma: {} }));
 
 import { createApp } from '../src/app';
 import { passwordSchema } from '../src/validators/auth.validators';
-import { categorySchema } from '../src/validators/marketplace.validators';
+import { categorySchema, serviceUpdateSchema } from '../src/validators/marketplace.validators';
 
 const app = createApp();
 
@@ -36,5 +36,10 @@ describe('input validation', () => {
     const category = { description: 'A useful description' };
     expect(categorySchema.safeParse({ ...category, name: '!!!' }).success).toBe(false);
     expect(categorySchema.safeParse({ ...category, name: 'AC Repair' }).success).toBe(true);
+  });
+
+  it('refuses a price that would be stored as zero', () => {
+    expect(serviceUpdateSchema.safeParse({ basePrice: 0.001 }).success).toBe(false);
+    expect(serviceUpdateSchema.safeParse({ basePrice: 0.01 }).success).toBe(true);
   });
 });

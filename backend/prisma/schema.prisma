@@ -236,6 +236,8 @@ model Booking {
   complaints Complaint[]
   history    BookingStatusHistory[]
 
+  @@index([serviceId])
+  @@index([addressId])
   @@index([customerId, status])
   @@index([providerId, startsAt])
   @@index([customerId, startsAt])
@@ -315,6 +317,8 @@ model Complaint {
 
   @@index([status, createdAt])
   @@index([authorId])
+  @@index([bookingId])
+  @@index([againstUserId])
 }
 
 // Payment is intentionally omitted: the brief makes it conditional on payment

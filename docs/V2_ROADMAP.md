@@ -41,7 +41,7 @@ Nothing is rebuilt and the stack does not change. Database changes must preserve
 | 3.1 | Schema audit (completed by Task 0.4) | Done | |
 | 3.2a | Booking status history | Done | |
 | 3.2b | Relationship checks | Done | |
-| 3.3 | Missing foreign-key indexes and value checks, as migrations | Improve | M9 |
+| 3.3 | Missing foreign-key indexes and value checks, as migrations | Done | M9 |
 | 3.4 | Measure and optimise slow queries | Improve | |
 | 3.5 | Move raw SQL into the migration flow safely | Improve | M9 |
 | 4.1 | Search suggestions and better matching | Improve | |

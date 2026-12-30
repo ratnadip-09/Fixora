@@ -57,3 +57,13 @@ SELECT b.id FROM "Booking" b JOIN "Address" a ON a.id = b."addressId" WHERE a."u
 SELECT r.id FROM "Review" r JOIN "Booking" b ON b.id = r."bookingId"
   WHERE r."customerId" <> b."customerId" OR r."providerId" <> b."providerId";
 ```
+
+## Check old rows against the value rules
+The value checks skip rows that existed before them (though such a row is checked when next updated).
+Run these once. An error names a rule that some old row breaks; fix the row and run it again.
+```sql
+ALTER TABLE "Service" VALIDATE CONSTRAINT "service_values_check";
+ALTER TABLE "Booking" VALIDATE CONSTRAINT "booking_prices_check";
+ALTER TABLE "ProviderProfile" VALIDATE CONSTRAINT "provider_values_check";
+ALTER TABLE "ProviderProfile" VALIDATE CONSTRAINT "provider_location_check";
+```

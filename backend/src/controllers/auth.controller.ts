@@ -36,13 +36,13 @@ export const authController = {
   }),
 
   refresh: asyncHandler(async (req, res) => {
-    const cookie = req.cookies?.[REFRESH_COOKIE];
-    if (!cookie) {
-      res.status(204).end();
+    const cookieToken = req.cookies?.[REFRESH_COOKIE];
+    if (!cookieToken) {
+      res.json({ user: null, accessToken: null });
       return;
     }
 
-    const { user, accessToken, refreshToken } = await authService.refresh(cookie);
+    const { user, accessToken, refreshToken } = await authService.refresh(cookieToken);
     if (refreshToken) setRefreshCookie(res, refreshToken); // none: a parallel request is setting it
     res.json({ user, accessToken });
   }),

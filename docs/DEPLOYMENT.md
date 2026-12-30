@@ -48,3 +48,12 @@ Request `/api/categories` from two different networks (for example home Wi-Fi an
 
 The website's full Content-Security-Policy is still "report only". Before enforcing it, open the live site with the
 browser console and confirm there are no violations. A custom API domain must be added to `connect-src` first.
+
+## Find inconsistent rows from before the relationship checks
+All three queries should return nothing. The checks only apply to new writes, so fix any row listed here by hand.
+```sql
+SELECT b.id FROM "Booking" b JOIN "Service" s ON s.id = b."serviceId" WHERE s."providerId" <> b."providerId";
+SELECT b.id FROM "Booking" b JOIN "Address" a ON a.id = b."addressId" WHERE a."userId" <> b."customerId";
+SELECT r.id FROM "Review" r JOIN "Booking" b ON b.id = r."bookingId"
+  WHERE r."customerId" <> b."customerId" OR r."providerId" <> b."providerId";
+```

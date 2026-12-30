@@ -19,8 +19,8 @@ api.interceptors.request.use((config) => {
 });
 
 interface AuthResponse {
-  user: User;
-  accessToken: string;
+  user: User | null;
+  accessToken: string | null;
 }
 
 // Who this tab is showing. Tabs share one refresh cookie, so another tab can change whose it is.
@@ -29,11 +29,11 @@ export const setSessionUser = (id: string | null) => {
   sessionUserId = id;
 };
 
-let refreshing: Promise<AuthResponse | null> | null = null;
+let refreshing: Promise<AuthResponse> | null = null;
 export const refreshSession = () => {
   refreshing ??= api
-    .post<AuthResponse | null>('/auth/refresh')
-    .then((r) => (r.status === 204 ? null : r.data))
+    .post<AuthResponse>('/auth/refresh')
+    .then((r) => r.data)
     .finally(() => {
       refreshing = null;
     });
@@ -54,9 +54,12 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && original && !original._retried && !isAuthCall) {
       original._retried = true;
       try {
-        const session = await refreshSession();
-        if (!session) throw new Error('No refresh session');
-        const { accessToken: fresh, user } = session;
+        const { accessToken: fresh, user } = await refreshSession();
+        if (!fresh || !user) {
+          setAccessToken(null);
+          window.dispatchEvent(new Event('fixora:session-expired'));
+          return Promise.reject(error);
+        }
         setAccessToken(fresh);
         if (sessionUserId && user.id !== sessionUserId) {
           // Don't repeat one person's request as someone else: switch the screen instead.

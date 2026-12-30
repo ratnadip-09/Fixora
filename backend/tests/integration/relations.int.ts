@@ -53,6 +53,21 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('relational integrity (PostgreSQ
     await expect(prisma.review.create({ data: { bookingId, customerId, providerId, rating: 4 } })).rejects.toThrow(/Unique constraint/i);
   });
 
+  it('refuses a review that names someone other than the booking’s customer', async () => {
+    await expect(
+      prisma.review.create({ data: { bookingId, customerId: 'someone-else', providerId, rating: 3 } }),
+    ).rejects.toThrow(/review_booking_mismatch|check constraint|23514/i);
+  });
+
+  it('refuses a booking whose provider does not own the service', async () => {
+    const start = new Date(Date.now() + 9 * 86_400_000);
+    await expect(
+      prisma.booking.create({
+        data: { customerId, providerId: 'another-provider', serviceId, serviceAddress: 'x', serviceCity: 'x', startsAt: start, endsAt: new Date(start.getTime() + 3_600_000), estimatedPrice: 100 },
+      }),
+    ).rejects.toThrow(/booking_service_provider_mismatch|check constraint|23514/i);
+  });
+
   it('refuses to delete a category that still has services (Restrict)', async () => {
     await expect(prisma.serviceCategory.delete({ where: { id: categoryId } })).rejects.toThrow();
   });

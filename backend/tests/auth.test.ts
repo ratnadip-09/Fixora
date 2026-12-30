@@ -137,8 +137,10 @@ describe('POST /api/auth/login', () => {
 });
 
 describe('session handling', () => {
-  it('returns no session when the refresh cookie is absent', async () => {
-    expect((await request(app).post('/api/auth/refresh')).status).toBe(204);
+  it('returns an unauthenticated session when no refresh cookie is present', async () => {
+    const res = await request(app).post('/api/auth/refresh');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ user: null, accessToken: null });
   });
 
   it('GET /me requires a token and returns the user with one', async () => {

@@ -34,11 +34,12 @@ Nothing is rebuilt and the stack does not change. Database changes must preserve
 | 2.1b | Password reset: web pages | Done | |
 | 2.1c | Email verification | Done | |
 | 2.2 | Review roles and ownership checks on every route | Done | |
-| 2.3 | Per-device sessions with refresh-token reuse detection | Improve | H2 |
+| 2.3a | Session table (moved from 3.2) | Done | H2 |
+| 2.3b | Per-device sessions with refresh-token reuse detection | Improve | H2, H4 |
 | 2.4 | Close validation gaps, including case-insensitive email protection | Verify | |
 | 2.5 | Review rate limits and security headers | Verify | |
 | 3.1 | Schema audit (completed by Task 0.4) | Done | |
-| 3.2 | Session and booking-history models; relationship checks | Improve | |
+| 3.2 | Booking-history model; relationship checks | Improve | |
 | 3.3 | Missing foreign-key indexes and value checks, as migrations | Improve | M9 |
 | 3.4 | Measure and optimise slow queries | Improve | |
 | 3.5 | Move raw SQL into the migration flow safely | Improve | M9 |

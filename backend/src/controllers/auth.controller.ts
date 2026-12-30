@@ -36,7 +36,13 @@ export const authController = {
   }),
 
   refresh: asyncHandler(async (req, res) => {
-    const { user, accessToken, refreshToken } = await authService.refresh(req.cookies?.[REFRESH_COOKIE]);
+    const cookie = req.cookies?.[REFRESH_COOKIE];
+    if (!cookie) {
+      res.status(204).end();
+      return;
+    }
+
+    const { user, accessToken, refreshToken } = await authService.refresh(cookie);
     setRefreshCookie(res, refreshToken);
     res.json({ user, accessToken });
   }),

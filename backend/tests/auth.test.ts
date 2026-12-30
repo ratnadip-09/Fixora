@@ -119,6 +119,11 @@ describe('POST /api/auth/login', () => {
 });
 
 describe('session handling', () => {
+  it('returns no session when the refresh cookie is absent', async () => {
+    const res = await request(app).post('/api/auth/refresh');
+    expect(res.status).toBe(204);
+  });
+
   it('GET /me requires a token and returns the user with one', async () => {
     expect((await request(app).get('/api/auth/me')).status).toBe(401);
     const reg = await request(app).post('/api/auth/register').send(valid);

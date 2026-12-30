@@ -87,6 +87,7 @@ model User {
   notifications   Notification[]
   complaintsMade  Complaint[]      @relation("ComplaintAuthor")
   complaintsAgainst Complaint[]    @relation("ComplaintTarget")
+  sessions        Session[]
 
   @@index([role, status])
   @@index([createdAt])
@@ -317,3 +318,25 @@ model Complaint {
 
 // Payment is intentionally omitted: the brief makes it conditional on payment
 // functionality, and provider earnings are derived from COMPLETED bookings.
+
+/// One signed-in device. Lets a single device be signed out and a replayed refresh token be detected.
+model Session {
+  id     String @id @default(uuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Only hashes are stored, never a usable token.
+  tokenHash         String
+  // The token replaced by the last rotation: two tabs refreshing at once is not an attack.
+  previousTokenHash String?
+  rotatedAt         DateTime?
+
+  userAgent  String?
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime  @default(now())
+  expiresAt  DateTime
+  revokedAt  DateTime?
+
+  @@index([userId])
+  @@index([expiresAt])
+}

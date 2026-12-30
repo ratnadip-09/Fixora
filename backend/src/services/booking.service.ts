@@ -51,9 +51,26 @@ const slotTaken = () => new ApiError(409, 'That time slot is no longer available
 /** Lazy expiry: unanswered requests whose start time has passed no longer hold the slot. */
 async function expireStale() {
   const now = new Date();
-  await prisma.booking.updateMany({
-    where: { status: 'PENDING', startsAt: { lt: now } },
-    data: { status: 'CANCELLED', cancelledAt: now, cancelReason: 'Expired: the provider did not respond in time' },
+  const cancelReason = 'Expired: the provider did not respond in time';
+  await prisma.$transaction(async (tx) => {
+    const { count } = await tx.booking.updateMany({
+      where: { status: 'PENDING', startsAt: { lt: now } },
+      data: { status: 'CANCELLED', cancelledAt: now, cancelReason },
+    });
+    if (!count) return;
+    // The rows just cancelled carry this exact timestamp and reason.
+    const expired = await tx.booking.findMany({
+      where: { status: 'CANCELLED', cancelledAt: now, cancelReason },
+      select: { id: true },
+    });
+    await tx.bookingStatusHistory.createMany({
+      data: expired.map((b) => ({
+        bookingId: b.id,
+        fromStatus: 'PENDING' as const,
+        toStatus: 'CANCELLED' as const,
+        reason: cancelReason,
+      })),
+    });
   });
 }
 
@@ -102,6 +119,9 @@ export const bookingService = {
             serviceCity: a.city, startsAt: start, endsAt: end, notes: input.notes, estimatedPrice,
           },
           include,
+        });
+        await tx.bookingStatusHistory.create({
+          data: { bookingId: created.id, toStatus: 'PENDING', changedById: customerId, changedByRole: 'CUSTOMER' },
         });
         const note = await notificationService.create(tx, provider.userId, 'BOOKING_REQUESTED', 'New booking request',
           `${service.title} · ${DateTime.fromJSDate(start, { zone: provider.timeZone }).toFormat('ccc d LLL, h:mm a')}`, { bookingId: created.id });
@@ -207,6 +227,16 @@ export const bookingService = {
       // Compare-and-set on the status we validated against: a concurrent change makes count 0.
       const { count } = await tx.booking.updateMany({ where: { id, status: from }, data: { ...data, status: to } });
       if (!count) throw ApiError.conflict('This booking was just updated. Refresh and try again.');
+      await tx.bookingStatusHistory.create({
+        data: {
+          bookingId: id,
+          fromStatus: from,
+          toStatus: to,
+          changedById: userId,
+          changedByRole: viewer,
+          reason: action === 'reject' || action === 'cancel' ? (input.reason ?? null) : null,
+        },
+      });
 
       const row = await tx.booking.findUniqueOrThrow({ where: { id }, select: { customerId: true, provider: { select: { userId: true, businessName: true } }, customer: { select: { name: true } }, service: { select: { title: true } } } });
       const actor = viewer === 'PROVIDER' ? row.provider.businessName : row.customer.name;

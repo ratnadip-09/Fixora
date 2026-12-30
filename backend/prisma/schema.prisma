@@ -234,6 +234,7 @@ model Booking {
   address  Address?        @relation(fields: [addressId], references: [id], onDelete: SetNull)
   review   Review?
   complaints Complaint[]
+  history    BookingStatusHistory[]
 
   @@index([customerId, status])
   @@index([providerId, startsAt])
@@ -339,4 +340,23 @@ model Session {
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+/// One row per status change, written in the same transaction as the change. Bookings made before
+/// this table existed have no earlier rows.
+model BookingStatusHistory {
+  id         String         @id @default(uuid())
+  bookingId  String
+  booking    Booking        @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  /// Empty when the booking was created.
+  fromStatus BookingStatus?
+  toStatus   BookingStatus
+  // Who made the change. Both empty when the system did (an unanswered request expiring).
+  // Deliberately not a foreign key: history must survive whatever happens to the account.
+  changedById   String?
+  changedByRole Role?
+  reason        String?
+  createdAt     DateTime  @default(now())
+
+  @@index([bookingId, createdAt])
 }

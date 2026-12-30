@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 // provider row guarantees in PostgreSQL. This verifies the application logic; the SQL
 // exclusion constraint is separate defence in depth (prisma/sql/booking_constraints.sql).
 const st = vi.hoisted(() => ({
-  bookings: [] as any[], addresses: [] as any[], notifications: [] as any[], windows: [] as any[], lock: Promise.resolve() as Promise<unknown>, seq: 0,
+  bookings: [] as any[], history: [] as any[], addresses: [] as any[], notifications: [] as any[], windows: [] as any[], lock: Promise.resolve() as Promise<unknown>, seq: 0,
 }));
 const ZONE = 'Asia/Kolkata';
 const PROVIDER = { id: 'prov-1', userId: 'prov-user', timeZone: ZONE, businessName: 'Asha Plumbing' };
@@ -19,7 +19,7 @@ vi.mock('../src/config/prisma', () => {
   const hydrate = (b: any) => b && ({ ...b, service: SERVICE, provider: { ...PROVIDER, user: { phone: '+913333333333', avatarUrl: null } }, customer: CUSTOMERS[b.customerId], review: null });
   const matches = (b: any, w: any = {}) =>
     (!w.id || b.id === w.id) && (!w.status || (w.status.in ? w.status.in.includes(b.status) : b.status === w.status)) &&
-    (!w.providerId || b.providerId === w.providerId) && (!w.startsAt?.lt || b.startsAt < w.startsAt.lt) && (!w.endsAt?.gt || b.endsAt > w.endsAt.gt);
+    (!w.providerId || b.providerId === w.providerId) && (!w.cancelledAt || b.cancelledAt === w.cancelledAt) && (!w.startsAt?.lt || b.startsAt < w.startsAt.lt) && (!w.endsAt?.gt || b.endsAt > w.endsAt.gt);
   const listRows = (where: any) => {
     const who = where.AND[0];
     return st.bookings.filter((b) => (who.customerId ? b.customerId === who.customerId : PROVIDER.userId === who.provider.userId));
@@ -51,6 +51,10 @@ vi.mock('../src/config/prisma', () => {
         hit.forEach((b) => Object.assign(b, data));
         return { count: hit.length };
       }),
+    },
+    bookingStatusHistory: {
+      create: vi.fn(async ({ data }: any) => { st.history.push(data); return data; }),
+      createMany: vi.fn(async ({ data }: any) => { st.history.push(...data); return { count: data.length }; }),
     },
     providerProfile: { findUnique: vi.fn(async ({ where }: any) => (where.userId === PROVIDER.userId ? PROVIDER : null)) },
   };
@@ -84,7 +88,7 @@ const book = (auth: string, start: DateTime) => request(app).post('/api/bookings
 const act = (auth: string, id: string, payload: object) => request(app).patch(`/api/bookings/${id}/status`).set('Authorization', auth).send(payload);
 
 beforeEach(() => {
-  st.bookings.length = 0; st.addresses.length = 0; st.notifications.length = 0; st.lock = Promise.resolve(); st.seq = 0;
+  st.bookings.length = 0; st.history.length = 0; st.addresses.length = 0; st.notifications.length = 0; st.lock = Promise.resolve(); st.seq = 0;
   st.windows = Array.from({ length: 7 }, (_, d) => ({ dayOfWeek: d, startTime: '09:00', endTime: '17:00' }));
 });
 
@@ -233,5 +237,36 @@ describe('provider availability', () => {
 
   it('is provider-only', async () => {
     expect((await request(app).put('/api/provider/availability').set('Authorization', asCust1).send({ windows: [] })).status).toBe(403);
+  });
+});
+
+describe('status history', () => {
+  it('records creation and each change with who made it', async () => {
+    const id = (await book(asCust1, slotAt(10))).body.booking.id;
+    await act(asProv, id, { action: 'accept' }).expect(200);
+    await act(asCust1, id, { action: 'cancel', reason: 'Plans changed' }).expect(200);
+
+    expect(st.history).toMatchObject([
+      { bookingId: id, toStatus: 'PENDING', changedById: 'cust-1', changedByRole: 'CUSTOMER' },
+      { fromStatus: 'PENDING', toStatus: 'ACCEPTED', changedById: 'prov-user', changedByRole: 'PROVIDER', reason: null },
+      { fromStatus: 'ACCEPTED', toStatus: 'CANCELLED', changedById: 'cust-1', reason: 'Plans changed' },
+    ]);
+  });
+
+  it('records nothing for a refused change', async () => {
+    const id = (await book(asCust1, slotAt(10))).body.booking.id;
+    await act(asProv, id, { action: 'complete' }).expect(409);
+    expect(st.history).toHaveLength(1);
+  });
+
+  it('records an expired request as a system change, once', async () => {
+    const id = (await book(asCust1, slotAt(10))).body.booking.id;
+    st.bookings[0].startsAt = new Date(Date.now() - 1000);
+    const list = () => request(app).get('/api/bookings').set('Authorization', asCust1).expect(200);
+    await list();
+    await list();
+    expect(st.history).toHaveLength(2);
+    expect(st.history[1]).toMatchObject({ bookingId: id, fromStatus: 'PENDING', toStatus: 'CANCELLED' });
+    expect(st.history[1].changedById).toBeUndefined();
   });
 });

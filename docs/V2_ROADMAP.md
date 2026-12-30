@@ -17,7 +17,7 @@ Nothing is rebuilt and the stack does not change. Database changes must preserve
 |---|---|---|---|
 | F0 | Service updates overwrote price unit and duration | Critical | Done |
 | H1 | Cached data stays visible to the next user after sign-out | High | Done |
-| H4 | A tab is not updated when another tab signs in as a different user (from code, not tested) | Medium | Task 2.3 |
+| H4 | A tab is not updated when another tab signs in as a different user (from code, not tested) | Medium | Done |
 
 ## Phases
 
@@ -36,7 +36,7 @@ Nothing is rebuilt and the stack does not change. Database changes must preserve
 | 2.2 | Review roles and ownership checks on every route | Done | |
 | 2.3a | Session table (moved from 3.2) | Done | H2 |
 | 2.3b | Per-device sessions with refresh-token reuse detection | Done | H2, H4 |
-| 2.4 | Close validation gaps, including case-insensitive email protection | Verify | |
+| 2.4 | Close validation gaps, including case-insensitive email protection | Done | |
 | 2.5 | Review rate limits and security headers | Verify | |
 | 3.1 | Schema audit (completed by Task 0.4) | Done | |
 | 3.2 | Booking-history model; relationship checks | Improve | |

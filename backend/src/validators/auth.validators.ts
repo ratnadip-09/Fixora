@@ -3,7 +3,9 @@ import { z } from 'zod';
 export const passwordSchema = z
   .string()
   .min(8, 'Use at least 8 characters')
-  .max(72, 'Use at most 72 characters') // bcrypt ignores bytes beyond 72
+  .max(72, 'Use at most 72 characters')
+  // bcrypt ignores everything after 72 BYTES, and one character can take up to four.
+  .refine((p) => Buffer.byteLength(p) <= 72, 'This password is too long. Use a shorter one.')
   .regex(/[a-z]/, 'Include a lowercase letter')
   .regex(/[A-Z]/, 'Include an uppercase letter')
   .regex(/[0-9]/, 'Include a number');

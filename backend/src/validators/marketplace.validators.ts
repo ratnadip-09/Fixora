@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { env } from '../config/env';
 import { isOwnCloudinaryImage } from '../utils/cloudinary';
+import { slugify } from '../utils/slug';
 import { isValidZone } from '../utils/slots';
 import { emptyToUndefined } from './common';
 
@@ -65,7 +66,8 @@ export const searchSchema = z
   .refine((d) => d.sort !== 'distance' || d.lat !== undefined, { message: 'Distance sorting needs your location', path: ['sort'] });
 
 export const categorySchema = z.object({
-  name: z.string().trim().min(2).max(60),
+  // The web address (slug) is built from the name, so it must not come out empty.
+  name: z.string().trim().min(2).max(60).refine((n) => slugify(n) !== '', 'Use some English letters or numbers'),
   description: z.string().trim().min(5).max(300),
   imageUrl: opt(cloudinaryUrl),
   isActive: z.boolean().optional(),

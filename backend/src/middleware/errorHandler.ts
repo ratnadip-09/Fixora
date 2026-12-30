@@ -29,6 +29,9 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   }
   if ((err as { type?: string })?.type === 'entity.parse.failed') return send(400, 'BAD_REQUEST', 'Malformed JSON body');
   if ((err as { type?: string })?.type === 'entity.too.large') return send(413, 'PAYLOAD_TOO_LARGE', 'Request body is too large');
+  // Other bad requests rejected by Express itself (bad %-encoding, unsupported charset) are not server faults.
+  const status = (err as { status?: number })?.status;
+  if (status && status >= 400 && status < 500) return send(status, 'BAD_REQUEST', 'The request could not be read');
 
   req.log?.error({ err }, 'unhandled error');
   return send(500, 'INTERNAL_ERROR', isProd ? 'Something went wrong on our side' : String((err as Error)?.message ?? err));

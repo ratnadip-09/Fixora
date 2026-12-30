@@ -37,7 +37,7 @@ Nothing is rebuilt and the stack does not change. Database changes must preserve
 | 2.3a | Session table (moved from 3.2) | Done | H2 |
 | 2.3b | Per-device sessions with refresh-token reuse detection | Done | H2, H4 |
 | 2.4 | Close validation gaps, including case-insensitive email protection | Done | |
-| 2.5 | Review rate limits and security headers | Verify | |
+| 2.5 | Review rate limits and security headers | Done | |
 | 3.1 | Schema audit (completed by Task 0.4) | Done | |
 | 3.2 | Booking-history model; relationship checks | Improve | |
 | 3.3 | Missing foreign-key indexes and value checks, as migrations | Improve | M9 |

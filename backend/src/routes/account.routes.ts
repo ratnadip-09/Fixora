@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { bookingController } from '../controllers/booking.controller';
 import { userController } from '../controllers/user.controller';
 import { authenticate } from '../middleware/auth';
+import { uploadLimiter } from '../middleware/rateLimit';
 import { validate } from '../middleware/validate';
 import { idParam } from '../validators/common';
 import { updateProfileSchema } from '../validators/marketplace.validators';
@@ -14,6 +15,7 @@ router.patch('/users/me', authenticate, validate({ body: updateProfileSchema }),
 router.post(
   '/uploads/signature',
   authenticate,
+  uploadLimiter,
   validate({ body: z.object({ folder: z.enum(['avatars', 'portfolio', 'categories']) }) }),
   userController.uploadSignature,
 );

@@ -4,6 +4,8 @@ import { z } from 'zod';
 export const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().default(5000),
+  // Number of reverse proxies in front of the API. Too low: visitors share one rate limit. Too high: limits can be dodged.
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
   // Reduced to the bare origin: CORS compares it exactly with the browser's Origin header (no trailing slash or path).
   CLIENT_URL: z
     .string()

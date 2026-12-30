@@ -11,7 +11,7 @@ import routes from './routes';
 export function createApp() {
   const app = express();
 
-  app.set('trust proxy', 1); // behind Render/Vercel proxies: correct client IPs for rate limiting
+  app.set('trust proxy', env.TRUST_PROXY_HOPS); // correct client IPs for rate limiting behind the host's proxies
   app.use(requestLogger); // first, so every later log line carries the request id
   app.use(helmet());
   app.use(

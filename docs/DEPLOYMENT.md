@@ -40,3 +40,11 @@ Create a free account and copy the cloud name, API key and secret into the Rende
 - **Scaling out:** with more than one API instance, add the Socket.IO Redis adapter and move the account-status cache to Redis (see ARCHITECTURE.md §3).
 - **Migrations:** always generate with `prisma migrate dev` locally, commit, and let deploys run `migrate deploy`. Never edit an applied migration.
 - **CI:** `.github/workflows/ci.yml` runs typecheck + tests for both apps, and the real-PostgreSQL concurrency/relational tests against a service container.
+
+## Check the rate limits after deploying
+Request `/api/categories` from two different networks (for example home Wi-Fi and mobile data) and compare the
+`RateLimit-Remaining` response header. Each network should have its own count. If they share one count, raise
+`TRUST_PROXY_HOPS` by one and check again. Never set it higher than needed: visitors could then fake their address.
+
+The website's full Content-Security-Policy is still "report only". Before enforcing it, open the live site with the
+browser console and confirm there are no violations. A custom API domain must be added to `connect-src` first.

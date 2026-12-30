@@ -1,10 +1,11 @@
 import bcrypt from 'bcrypt';
 import { userRepository } from '../repositories/user.repository';
 import { ApiError } from '../utils/ApiError';
-import { signAccessToken, signRefreshToken, verifyRefreshToken } from '../utils/jwt';
+import { signAccessToken, verifyRefreshToken } from '../utils/jwt';
 import { canSendMail } from '../utils/mailer';
 import type { LoginInput, RegisterInput } from '../validators/auth.validators';
 import { sendVerificationEmail } from './email-verification.service';
+import { sessionService } from './session.service';
 
 export const BCRYPT_ROUNDS = 12;
 // Compared against when the email is unknown so response time doesn't reveal which emails exist.
@@ -19,11 +20,11 @@ export function toPublicUser(user: UserRecord) {
   return { ...safe, emailVerificationPending: !user.emailVerifiedAt && canSendMail() };
 }
 
-function issueTokens(user: Pick<UserRecord, 'id' | 'role' | 'tokenVersion'>) {
-  return {
-    accessToken: signAccessToken({ sub: user.id, role: user.role }),
-    refreshToken: signRefreshToken({ sub: user.id, tv: user.tokenVersion }),
-  };
+const accessTokenFor = (user: Pick<UserRecord, 'id' | 'role'>) => signAccessToken({ sub: user.id, role: user.role });
+
+async function signIn(user: UserRecord, userAgent?: string) {
+  const refreshToken = await sessionService.start(user, userAgent);
+  return { user: toPublicUser(user), accessToken: accessTokenFor(user), refreshToken };
 }
 
 function assertActive(user: UserRecord) {
@@ -33,7 +34,7 @@ function assertActive(user: UserRecord) {
 }
 
 export const authService = {
-  async register(input: RegisterInput) {
+  async register(input: RegisterInput, userAgent?: string) {
     if (await userRepository.findByEmail(input.email)) {
       throw ApiError.conflict('An account with this email already exists');
     }
@@ -46,15 +47,15 @@ export const authService = {
       passwordHash: await bcrypt.hash(input.password, BCRYPT_ROUNDS),
     });
     sendVerificationEmail(user);
-    return { user: toPublicUser(user), ...issueTokens(user) };
+    return signIn(user, userAgent);
   },
 
-  async login(input: LoginInput) {
+  async login(input: LoginInput, userAgent?: string) {
     const user = await userRepository.findByEmail(input.email);
     const ok = await bcrypt.compare(input.password, user?.passwordHash ?? DUMMY_HASH);
     if (!user || !ok) throw ApiError.unauthorized('Incorrect email or password');
     assertActive(user);
-    return { user: toPublicUser(user), ...issueTokens(user) };
+    return signIn(user, userAgent);
   },
 
   /** Rotates the refresh token and returns a fresh access token. */
@@ -64,28 +65,29 @@ export const authService = {
     const user = await userRepository.findById(payload.sub);
     if (!user || user.tokenVersion !== payload.tv) throw ApiError.unauthorized('Session expired. Please sign in again.');
     assertActive(user);
-    return { user: toPublicUser(user), ...issueTokens(user) };
+    const next = await sessionService.rotate(refreshToken, payload);
+    return { user: toPublicUser(user), accessToken: accessTokenFor(user), refreshToken: next };
   },
 
-  /** Invalidates every refresh token for the user (all devices). */
+  /** Signs out this device only. */
   async logout(refreshToken: string | undefined) {
     if (!refreshToken) return;
     try {
-      const payload = verifyRefreshToken(refreshToken);
-      await userRepository.bumpTokenVersion(payload.sub);
-    } catch {
-      /* already invalid – nothing to revoke */
+      await sessionService.end(refreshToken);
+    } catch (e) {
+      if (!(e instanceof ApiError)) throw e; // a database failure must not look like a successful sign-out
     }
   },
 
-  async changePassword(userId: string, currentPassword: string, newPassword: string) {
+  async changePassword(userId: string, currentPassword: string, newPassword: string, userAgent?: string) {
     const user = await userRepository.findById(userId);
     if (!user) throw ApiError.unauthorized();
     if (!(await bcrypt.compare(currentPassword, user.passwordHash))) {
       throw ApiError.badRequest('Your current password is incorrect', [{ field: 'currentPassword', message: 'Incorrect password' }]);
     }
     const updated = await userRepository.updatePassword(userId, await bcrypt.hash(newPassword, BCRYPT_ROUNDS));
-    return { user: toPublicUser(updated), ...issueTokens(updated) }; // this device stays signed in
+    await sessionService.endAll(userId);
+    return signIn(updated, userAgent); // this device stays signed in
   },
 
   async me(userId: string) {

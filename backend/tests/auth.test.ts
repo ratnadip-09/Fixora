@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // In-memory stand-in for Prisma so tests exercise real routing, validation,
 // bcrypt, JWT and RBAC without a database. DB-level tests arrive with Level 3.
-const store = vi.hoisted(() => ({ users: [] as any[], counts: { customers: 0 } }));
+const store = vi.hoisted(() => ({ users: [] as any[], sessions: [] as any[], counts: { customers: 0 } }));
 
 vi.mock('../src/config/prisma', () => {
   const clone = (u: any) => (u ? { ...u, providerProfile: u.providerProfile ?? null } : null);
@@ -36,6 +36,23 @@ vi.mock('../src/config/prisma', () => {
         }),
         count: vi.fn(async () => 0),
       },
+      session: {
+        create: vi.fn(async ({ data }: any) => {
+          store.sessions.push({ previousTokenHash: null, rotatedAt: null, revokedAt: null, ...data });
+        }),
+        findUnique: vi.fn(async ({ where }: any) => {
+          const s = store.sessions.find((x) => x.id === where.id);
+          return s ? { ...s } : null;
+        }),
+        updateMany: vi.fn(async ({ where, data }: any) => {
+          const rows = store.sessions.filter((s) =>
+            Object.entries(where).every(([key, value]) => s[key] === value),
+          );
+          rows.forEach((s) => Object.assign(s, data));
+          return { count: rows.length };
+        }),
+        deleteMany: vi.fn(async () => ({ count: 0 })),
+      },
       providerProfile: { count: vi.fn(async () => 0) },
       booking: { count: vi.fn(async () => 0) },
       serviceCategory: { findMany: vi.fn(async () => [{ id: 'c1', name: 'Plumbing', slug: 'plumbing' }]) },
@@ -50,6 +67,7 @@ const valid = { name: 'Asha Devi', email: 'Asha@Example.com', password: 'Secret1
 
 beforeEach(() => {
   store.users.length = 0;
+  store.sessions.length = 0;
 });
 
 describe('POST /api/auth/register', () => {
@@ -120,8 +138,7 @@ describe('POST /api/auth/login', () => {
 
 describe('session handling', () => {
   it('returns no session when the refresh cookie is absent', async () => {
-    const res = await request(app).post('/api/auth/refresh');
-    expect(res.status).toBe(204);
+    expect((await request(app).post('/api/auth/refresh')).status).toBe(204);
   });
 
   it('GET /me requires a token and returns the user with one', async () => {
@@ -224,5 +241,54 @@ describe('hardening', () => {
 
   it('requires sign-in to change a password', async () => {
     expect((await request(app).post('/api/auth/change-password').send({ currentPassword: 'a', newPassword: 'Brand9New' })).status).toBe(401);
+  });
+});
+
+describe('device sessions', () => {
+  const register = () => request(app).post('/api/auth/register').send(valid);
+  const login = () => request(app).post('/api/auth/login').send({ email: 'asha@example.com', password: 'Secret123' });
+  const refresh = (cookie: any) => request(app).post('/api/auth/refresh').set('Cookie', cookie);
+  const later = () => store.sessions.forEach((s) => s.rotatedAt && (s.rotatedAt = new Date(Date.now() - 60_000)));
+
+  it('rotates the token and stores only its hash', async () => {
+    const first = (await register()).headers['set-cookie'];
+    const second = (await refresh(first)).headers['set-cookie'];
+    expect(second[0]).not.toBe(first[0]);
+    expect(store.sessions).toHaveLength(1);
+    expect(store.sessions[0].tokenHash).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it('ends the session when an old token is replayed, without touching other devices', async () => {
+    const stolen = (await register()).headers['set-cookie'];
+    const other = (await login()).headers['set-cookie'];
+    const current = (await refresh(stolen)).headers['set-cookie'];
+    later();
+    expect((await refresh(stolen)).status).toBe(401);
+    expect((await refresh(current)).status).toBe(401);
+    expect((await refresh(other)).status).toBe(200);
+  });
+
+  it('tolerates two tabs refreshing at once, without issuing a second cookie', async () => {
+    const first = (await register()).headers['set-cookie'];
+    const winner = await refresh(first);
+    const loser = await refresh(first);
+    expect(loser.status).toBe(200);
+    expect(loser.body.accessToken).toBeTruthy();
+    expect(loser.headers['set-cookie']).toBeUndefined();
+    expect((await refresh(winner.headers['set-cookie'])).status).toBe(200);
+  });
+
+  it('signs out only the current device', async () => {
+    const phone = (await register()).headers['set-cookie'];
+    const laptop = (await login()).headers['set-cookie'];
+    await request(app).post('/api/auth/logout').set('Cookie', phone).expect(204);
+    expect((await refresh(phone)).status).toBe(401);
+    expect((await refresh(laptop)).status).toBe(200);
+  });
+
+  it('refuses an expired session', async () => {
+    const cookie = (await register()).headers['set-cookie'];
+    store.sessions[0].expiresAt = new Date(Date.now() - 1000);
+    expect((await refresh(cookie)).status).toBe(401);
   });
 });

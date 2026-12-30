@@ -8,6 +8,7 @@ vi.mock('../src/config/prisma', () => {
   const find = (where: any) => store.users.find((u) => (where.email ? u.email === where.email : u.id === where.id));
   return {
     prisma: {
+      session: { create: vi.fn(async () => ({})), deleteMany: vi.fn(async () => ({ count: 0 })) },
       user: {
         findUnique: vi.fn(async ({ where }: any) => (find(where) ? { ...find(where) } : null)),
         create: vi.fn(async ({ data }: any) => {

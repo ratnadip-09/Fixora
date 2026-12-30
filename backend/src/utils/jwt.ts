@@ -10,6 +10,9 @@ export interface AccessPayload {
 export interface RefreshPayload {
   sub: string;
   tv: number;
+  /** The device session this token belongs to. */
+  sid: string;
+  jti: string;
 }
 
 export const signAccessToken = (payload: AccessPayload) =>

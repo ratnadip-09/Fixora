@@ -49,7 +49,4 @@ export const userRepository = {
 
   markEmailVerified: (id: string, email: string) =>
     prisma.user.updateMany({ where: { id, email, emailVerifiedAt: null }, data: { emailVerifiedAt: new Date() } }),
-
-  bumpTokenVersion: (id: string) =>
-    prisma.user.update({ where: { id }, data: { tokenVersion: { increment: 1 } } }),
 };

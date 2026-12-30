@@ -35,7 +35,7 @@ Nothing is rebuilt and the stack does not change. Database changes must preserve
 | 2.1c | Email verification | Done | |
 | 2.2 | Review roles and ownership checks on every route | Done | |
 | 2.3a | Session table (moved from 3.2) | Done | H2 |
-| 2.3b | Per-device sessions with refresh-token reuse detection | Improve | H2, H4 |
+| 2.3b | Per-device sessions with refresh-token reuse detection | Done | H2, H4 |
 | 2.4 | Close validation gaps, including case-insensitive email protection | Verify | |
 | 2.5 | Review rate limits and security headers | Verify | |
 | 3.1 | Schema audit (completed by Task 0.4) | Done | |

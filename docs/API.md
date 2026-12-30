@@ -29,8 +29,8 @@ Base URL: `http://localhost:5000/api` (production: your Render URL + `/api`). Al
 |---|---|---|
 | POST `/auth/register` | PUBLIC | `{ name, email, password, phone?, role: CUSTOMER\|PROVIDER, businessName? }` → `{ user, accessToken }` + refresh cookie. Providers start `PENDING` verification. Admins cannot self-register. |
 | POST `/auth/login` | PUBLIC | `{ email, password }` → `{ user, accessToken }`. Identical 401 for wrong password / unknown email. |
-| POST `/auth/refresh` | cookie | Rotates the refresh cookie, returns a new `accessToken`. Foreign `Origin` → 403 `BAD_ORIGIN`. |
-| POST `/auth/logout` | cookie | Revokes refresh tokens (all devices). 204. |
+| POST `/auth/refresh` | cookie | Rotates the refresh cookie, returns a new `accessToken`. Replaying a replaced token ends that device's session (10-second allowance for parallel tabs, which get an `accessToken` and no new cookie). Foreign `Origin` → 403 `BAD_ORIGIN`. |
+| POST `/auth/logout` | cookie | Signs out this device only. 204. Password change, password reset and suspension sign out all devices. |
 | POST `/auth/change-password` | ANY | `{ currentPassword, newPassword }`. Signs out all other devices, keeps this one. |
 | POST `/auth/forgot-password` | PUBLIC | `{ email }`. Always the same 200 message, whether or not the account exists. Emails a link valid for 30 minutes. 503 `EMAIL_DISABLED` if email is not configured in production. 5 requests per 15 minutes per IP. |
 | POST `/auth/reset-password` | PUBLIC | `{ token, newPassword }` → 204. The link works once. Signs out all devices. 400 for an invalid or expired link. |

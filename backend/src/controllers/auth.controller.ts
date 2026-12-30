@@ -24,13 +24,13 @@ const setRefreshCookie = (res: Response, token: string) =>
 
 export const authController = {
   register: asyncHandler(async (req, res) => {
-    const { user, accessToken, refreshToken } = await authService.register(req.body);
+    const { user, accessToken, refreshToken } = await authService.register(req.body, req.get('user-agent'));
     setRefreshCookie(res, refreshToken);
     res.status(201).json({ user, accessToken });
   }),
 
   login: asyncHandler(async (req, res) => {
-    const { user, accessToken, refreshToken } = await authService.login(req.body);
+    const { user, accessToken, refreshToken } = await authService.login(req.body, req.get('user-agent'));
     setRefreshCookie(res, refreshToken);
     res.json({ user, accessToken });
   }),
@@ -43,7 +43,7 @@ export const authController = {
     }
 
     const { user, accessToken, refreshToken } = await authService.refresh(cookie);
-    setRefreshCookie(res, refreshToken);
+    if (refreshToken) setRefreshCookie(res, refreshToken); // none: a parallel request is setting it
     res.json({ user, accessToken });
   }),
 
@@ -54,7 +54,12 @@ export const authController = {
   }),
 
   changePassword: asyncHandler(async (req, res) => {
-    const { user, accessToken, refreshToken } = await authService.changePassword(req.auth!.userId, req.body.currentPassword, req.body.newPassword);
+    const { user, accessToken, refreshToken } = await authService.changePassword(
+      req.auth!.userId,
+      req.body.currentPassword,
+      req.body.newPassword,
+      req.get('user-agent'),
+    );
     setRefreshCookie(res, refreshToken);
     res.json({ user, accessToken });
   }),

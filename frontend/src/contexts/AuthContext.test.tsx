@@ -9,6 +9,7 @@ vi.mock('@/services/api', () => ({
   api: { post: vi.fn(), get: vi.fn() },
   refreshSession: vi.fn(),
   setAccessToken: vi.fn(),
+  setSessionUser: vi.fn(),
 }));
 
 const userA = { id: 'a', name: 'User A', role: 'CUSTOMER' };
@@ -57,6 +58,13 @@ describe('cached data when the signed-in user changes', () => {
     const { client, result } = await signedInAsA();
     vi.mocked(api.post).mockResolvedValue({ data: { user: userB, accessToken: 't2' } });
     await act(async () => void (await result.current.login('b@x.com', 'Password123')));
+    expect(client.getQueryData(KEY)).toBeUndefined();
+  });
+
+  it('is removed when another tab has signed in as someone else', async () => {
+    const { client, result } = await signedInAsA();
+    act(() => void window.dispatchEvent(new CustomEvent('fixora:session-user', { detail: userB })));
+    expect(result.current.user?.id).toBe('b');
     expect(client.getQueryData(KEY)).toBeUndefined();
   });
 

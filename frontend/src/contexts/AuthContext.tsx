@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { api, refreshSession, setAccessToken } from '@/services/api';
+import { api, refreshSession, setAccessToken, setSessionUser } from '@/services/api';
 import type { User } from '@/types';
 
 export interface RegisterPayload {
@@ -40,6 +40,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     (next: User | null) => {
       if (userId.current && userId.current !== next?.id) queryClient.clear();
       userId.current = next?.id ?? null;
+      setSessionUser(userId.current);
       setUser(next);
     },
     [queryClient],
@@ -64,8 +65,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const onExpired = () => changeUser(null);
+    const onUserChanged = (e: Event) => changeUser((e as CustomEvent<User>).detail);
     window.addEventListener('fixora:session-expired', onExpired);
-    return () => window.removeEventListener('fixora:session-expired', onExpired);
+    window.addEventListener('fixora:session-user', onUserChanged);
+    return () => {
+      window.removeEventListener('fixora:session-expired', onExpired);
+      window.removeEventListener('fixora:session-user', onUserChanged);
+    };
   }, [changeUser]);
 
   const value = useMemo<AuthContextValue>(
